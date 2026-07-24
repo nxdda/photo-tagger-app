@@ -1,17 +1,22 @@
-# Video Footage Tagger 🎬
+# President Photo Reviewer & Tagging Studio 📸
 
-A powerful local web application built with Python (FastAPI), OpenCV, and Vanilla JS for scanning, tagging, generating XMP sidecar metadata, creating keyframe snapshots, and leveraging Google Gemini AI for automatic video analysis.
+A powerful local web application built with Python (FastAPI), Pillow, OpenCV, and Vanilla JS for scanning photo directories, parsing camera EXIF metadata, interactive photo review (zoom, pan, rotate, 1:1 view), tagging official presidential photography, generating Adobe Lightroom & Capture One compliant XMP sidecars, AI-powered image analysis via Google Gemini, and batch external backup.
 
 ---
 
 ## 🌟 Features
 
-- 📁 **Local Folder Scanning**: Easily scan local directories for video files (`.mp4`, `.mov`, `.mkv`, `.avi`, etc.).
-- 🎞️ **Automated Keyframe Extraction**: Generates video thumbnail snapshots evenly spaced across the video using OpenCV.
-- 🏷️ **Comprehensive Video Tagging**: Tag classification levels, dates, locations (with interactive Leaflet map), engagement types, movement/actions, mood, emotions, and custom tags.
-- 📄 **XMP & JSON Metadata Sidecars**: Automatically saves `.xmp` and `.json` sidecar files directly alongside your source video files for compatibility with video editing software (Adobe Premiere, DaVinci Resolve, Final Cut).
-- 🤖 **AI-Powered Tagging**: Integrates with Google Gemini API to analyze keyframes and generate intelligent summaries, tags, and locations.
-- 📁 **Batch File Backup**: Select and back up tagged video files along with their XMP sidecars to a new directory.
+- 📁 **Local Photo Directory Scanning**: Scan local folders for image formats (`.jpg`, `.jpeg`, `.png`, `.webp`, `.tiff`, `.tif`, `.bmp`, `.heic`, `.dng`, `.raw`, `.arw`, `.cr2`, `.cr3`, `.nef`).
+- 📷 **Automated EXIF Metadata Extraction**: Automatically parses embedded EXIF tags (Camera Make & Model, Lens, ISO, Aperture, Shutter Speed, Focal Length, Image Resolution, File Size, Date Taken, and EXIF GPS Coordinates).
+- 🔍 **Interactive Image Viewer**: Smooth mouse wheel zoom, drag-to-pan canvas, 90° rotation, 1:1 actual size toggle, fit-to-screen reset, and fullscreen lightbox overlay.
+- 🏷️ **Comprehensive Photo Taxonomy**: Tag security classification levels, event dates, time of day, engagement types, shot types & composition, movement/action poses, environment & lighting, mood/tone, displayed emotions, and custom tags.
+- 📋 **Folder Session Metadata**: Set Photographer Name, Event Name, Event Date, and Location & Venue once per folder to apply across all photos seamlessly.
+- ✏️ **Batch Sequential Photo Renaming**: Rename photos and matching `.xmp` sidecar files sequentially in `[Date]_[Photographer]_[EventInitials]_[SeqNum].ext` format.
+- 🗺️ **Interactive Leaflet Map & EXIF GPS Auto-Pinning**: Click on map or choose Sri Lankan presidential venue presets (Presidential Secretariat, Parliament, Temple Trees, BIA, Temple of the Tooth). Automatically pins map coordinates if EXIF GPS metadata is embedded in the photo!
+- 📄 **Adobe Lightroom & Capture One XMP Sidecars**: Automatically saves `.xmp`, `.json`, and `.csv` sidecars directly alongside source photo files for compatibility with Adobe Lightroom, Photoshop, Bridge, Capture One, Darktable, and Digikam.
+- ⚡ **Lightroom Auto-Import Integration**: Support for Lightroom Classic Watched Folder auto-import to automatically transfer backed-up and renamed photos directly into Adobe Lightroom Classic.
+- 🤖 **Gemini AI Vision Tagging**: Integrates with Google Gemini 2.5 Flash vision model to analyze photos and generate intelligent summaries, engagement types, shot types, lighting, mood, emotions, and locations.
+- 📦 **External Backup Studio**: Select and back up tagged photos along with their XMP sidecars, `metadata.json`, and `tags.csv` to an external hard drive or archive folder.
 
 ---
 
@@ -21,20 +26,13 @@ A powerful local web application built with Python (FastAPI), OpenCV, and Vanill
 
 - Python 3.9+ installed on your system.
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/YOUR-USERNAME/video-tagger-app.git
-cd video-tagger-app
-```
-
-### 2. Install Dependencies
+### 1. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Run the Application
+### 2. Run the Application
 
 ```bash
 python app.py
@@ -46,41 +44,24 @@ Or run with Uvicorn directly:
 uvicorn app:app --reload --port 8000
 ```
 
-### 4. Open in Browser
+### 3. Open in Browser
 
 Open your browser and navigate to:
 ```text
-http://127.0.0.1:8000/static/index.html
+http://127.0.0.1:8000
 ```
 
 ---
 
-## 🔑 Optional: Gemini AI API Key
+## 🔑 Keyboard Shortcuts
 
-To enable automated AI video analysis:
-1. Obtain an API key from [Google AI Studio](https://aistudio.google.com/).
-2. Enter your API key in the application's AI settings panel, or set it as an environment variable:
-   ```bash
-   export GEMINI_API_KEY="your-api-key-here"
-   ```
-
----
-
-## 📂 Project Structure
-
-```text
-video_tagger_app/
-├── app.py              # FastAPI server backend & OpenCV video processing logic
-├── requirements.txt    # Python dependencies
-├── .gitignore          # Excludes cache, thumbnails, and virtual environments
-├── README.md           # Documentation
-└── static/             # Frontend web assets
-    ├── index.html      # UI layout
-    ├── css/
-    │   └── styles.css  # App styling
-    └── js/
-        └── app.js      # Frontend interactive logic
-```
+- **`←` / `→`**: Navigate to Previous / Next photo (auto-saves current photo tags)
+- **`S`**: Save tags & export XMP sidecar
+- **`A`**: Trigger Gemini AI tag suggestions
+- **`R`**: Rotate image 90° clockwise
+- **`F`**: Open Fullscreen Lightbox
+- **`Scroll Wheel`**: Zoom In / Zoom Out on photo canvas
+- **`Double Click`**: Toggle between 1:1 view and fit-to-screen
 
 ---
 
