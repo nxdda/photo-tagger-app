@@ -1,4 +1,4 @@
-# President Footage Video Tagger 🎬
+# Video Footage Tagger 🎬
 
 A powerful local web application built with Python (FastAPI), OpenCV, and Vanilla JS for scanning, tagging, generating XMP sidecar metadata, creating keyframe snapshots, and leveraging Google Gemini AI for automatic video analysis.
 
