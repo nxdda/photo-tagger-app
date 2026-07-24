@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>President of Sri Lanka - Footage Reviewer & Tagger</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS for Interactive Location Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <!-- App CSS -->
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+
+<body>
+  <div id="app" class="app-container">
+    <!-- Header Navbar -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="logo-icon">🇱🇰</div>
+        <div class="brand-text">
+          <h1>President of Sri Lanka Footage Reviewer</h1>
+          <p class="subtitle">Official Media & Sidecar XMP Tagging Studio</p>
+        </div>
+      </div>
+
+      <!-- Folder Bar -->
+      <div class="folder-bar">
+        <input type="text" id="folderInput"
+          placeholder="Enter local folder path (e.g. C:\Footage\President_SriLanka)" />
+        <button id="scanBtn" class="btn btn-primary">
+          <span>📁</span> Open Folder
+        </button>
+      </div>
+
+      <div class="stats-badge" id="statsBadge">
+        <span id="taggedCount">0</span> / <span id="totalCount">0</span> Tagged
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main-content">
+      <!-- Sidebar Video List -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-title-row">
+            <h3>Video Footages</h3>
+            <span class="marked-count-badge" id="markedBackupBadge">0 Marked</span>
+          </div>
+          <input type="text" id="filterInput" placeholder="Filter videos by name or tag..." />
+          <div class="sidebar-backup-bar">
+            <label class="backup-select-all-label"><input type="checkbox" id="selectAllBackup" /> Select All for
+              Backup</label>
+          </div>
+        </div>
+        <div class="video-list" id="videoList">
+          <div class="empty-state">No folder opened yet. Enter a path above and click Open Folder.</div>
+        </div>
+      </aside>
+
+      <!-- Central Review Area -->
+      <section class="workspace" id="workspace">
+        <div class="empty-workspace" id="emptyWorkspace">
+          <div class="icon">👈</div>
+          <h2>Select a video from the sidebar</h2>
+          <p>Scan a footage directory to extract keyframes, tag engagement, movement, location, generate XMP sidecar
+            files, and backup marked footages to an external drive.</p>
+        </div>
+
+        <div class="workspace-active hidden" id="workspaceActive">
+          <!-- Video Header -->
+          <div class="video-detail-bar">
+            <div class="video-info">
+              <h2 id="currentVideoTitle">video_01.mp4</h2>
+              <div class="meta-pills">
+                <span class="pill" id="currentVideoRes">1920x1080</span>
+                <span class="pill" id="currentVideoDuration">00:45</span>
+                <span class="pill pill-classification" id="currentVideoClassification">Unclassified</span>
+                <span class="pill pill-status" id="currentVideoStatus">Untagged</span>
+              </div>
+            </div>
+
+            <div class="action-buttons">
+              <button id="markBackupBtn" class="btn btn-secondary btn-mark">
+                <span>🔖</span> Mark for Backup
+              </button>
+              <button id="aiSuggestBtn" class="btn btn-ai">
+                <span class="ai-sparkle">✨</span> AI Suggest Tags
+              </button>
+              <button id="applyToBelowBtn" class="btn btn-apply-below"
+                title="Copy current video's tags to all footages below in the list">
+                <span>⬇️</span> Copy Tags to Footages Below
+              </button>
+              <button id="toggleVideoBtn" class="btn btn-secondary">
+                <span>▶️</span> Toggle Player
+              </button>
+              <button id="saveTagsBtn" class="btn btn-success">
+                <span>💾</span> Save & Export XMP
+              </button>
+            </div>
+          </div>
+
+          <!-- Video Player (Hidden by default) -->
+          <div class="video-player-container hidden" id="videoPlayerContainer">
+            <video id="videoPlayer" controls preload="metadata"></video>
+          </div>
+
+          <!-- Snapshot Keyframe Grid -->
+          <div class="section-container">
+            <div class="section-title">
+              <h3>Snapshot Keyframes</h3>
+              <span class="subtext">Click any snapshot to enlarge</span>
+            </div>
+            <div class="snapshot-grid" id="snapshotGrid">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Categorized Tagging Form -->
+          <div class="section-container tagging-section">
+            <div class="section-title">
+              <h3>Metadata Tagging & Sri Lanka Presidential Taxonomy</h3>
+            </div>
+
+            <div class="tag-form-grid">
+              <!-- Security Classification Level -->
+              <div class="tag-group full-width classification-group">
+                <label>Security Classification Level</label>
+                <div class="pill-options multi" id="classificationOptions">
+                  <button type="button" class="opt-btn btn-cls-ts" data-val="Top Secret (TS)">🔒 Top Secret
+                    (TS)</button>
+                  <button type="button" class="opt-btn btn-cls-secret" data-val="Secret">🔴 Secret</button>
+                  <button type="button" class="opt-btn btn-cls-confidential" data-val="Confidential">🟠
+                    Confidential</button>
+                  <button type="button" class="opt-btn btn-cls-restricted" data-val="Restricted">🟡 Restricted</button>
+                  <button type="button" class="opt-btn btn-cls-controlled" data-val="Controlled">🔵 Controlled</button>
+                  <button type="button" class="opt-btn btn-cls-unclassified" data-val="Unclassified">🟢
+                    Unclassified</button>
+                </div>
+                <div class="category-add-row">
+                  <input type="text" class="inline-tag-input" id="addClassificationInput"
+                    placeholder="+ Add custom classification level..." data-group="classificationOptions"
+                    data-multi="true" />
+                  <button type="button" class="btn-add-inline" id="addClassificationBtn">+ Add Level</button>
+                </div>
+              </div>
+
+              <!-- Event Date & Time of Day -->
+              <div class="tag-group full-width event-datetime-group">
+                <label>Event Date & Time of Day</label>
+                <div class="datetime-controls-row">
+                  <div class="date-input-wrap">
+                    <label class="sub-label">📅 Event Date</label>
+                    <input type="date" id="eventDateInput" class="date-picker-input" />
+                  </div>
+                  <div class="tod-wrap">
+                    <label class="sub-label">⏰ Time of Day (Multi-select)</label>
+                    <div class="pill-options multi" id="timeOfDayOptions">
+                      <button type="button" class="opt-btn" data-val="Day-time">☀️ Day-time</button>
+                      <button type="button" class="opt-btn" data-val="Night-time">🌙 Night-time</button>
+                      <button type="button" class="opt-btn" data-val="Morning / Dawn">🌅 Morning / Dawn</button>
+                      <button type="button" class="opt-btn" data-val="Afternoon">🌤️ Afternoon</button>
+                      <button type="button" class="opt-btn" data-val="Dusk / Evening">🌆 Dusk / Evening</button>
+                      <button type="button" class="opt-btn" data-val="Late Night">🌌 Late Night</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Engagement Type -->
+              <div class="tag-group">
+                <label>Engagement Type (Multi-select)</label>
+                <div class="pill-options multi" id="engagementOptions">
+                  <button type="button" class="opt-btn" data-val="Public Engagement">Public Engagement</button>
+                  <button type="button" class="opt-btn" data-val="Children Engagement">Children Engagement</button>
+                  <button type="button" class="opt-btn" data-val="Military Engagement">Military Engagement</button>
+                  <button type="button" class="opt-btn" data-val="Ceremonial Engagement">Ceremonial Engagement</button>
+                  <button type="button" class="opt-btn" data-val="Bilateral Summit & Foreign Delegation">Bilateral
+                    Summit & Foreign Delegation</button>
+                  <button type="button" class="opt-btn" data-val="Diplomatic Credentials Ceremony">Diplomatic
+                    Credentials Ceremony</button>
+                  <button type="button" class="opt-btn" data-val="District Inspection Visit">District Inspection
+                    Visit</button>
+                  <button type="button" class="opt-btn" data-val="State Banquet & Reception">State Banquet &
+                    Reception</button>
+                  <button type="button" class="opt-btn" data-val="Press Briefing">Press Briefing</button>
+                  <button type="button" class="opt-btn" data-val="Religious / Cultural Ceremony">Religious / Cultural
+                    Ceremony</button>
+                  <button type="button" class="opt-btn" data-val="Airport Arrival / Departure">Airport Arrival /
+                    Departure</button>
+                </div>
+                <div class="category-add-row">
+                  <input type="text" class="inline-tag-input" id="addEngagementInput"
+                    placeholder="+ Add custom engagement type..." data-group="engagementOptions" data-multi="true" />
+                  <button type="button" class="btn-add-inline" id="addEngagementBtn">+ Add Tag</button>
+                </div>
+              </div>
+
+              <!-- Movement / Action -->
+              <div class="tag-group">
+                <label>Movement & Action (Multi-select)</label>
+                <div class="pill-options multi" id="movementOptions">
+                  <button type="button" class="opt-btn" data-val="Straight Walk/Entry">Straight Walk/Entry</button>
+                  <button type="button" class="opt-btn" data-val="Standing at podium">Standing at podium</button>
+                  <button type="button" class="opt-btn" data-val="Walking with delegation">Walking with
+                    delegation</button>
+                  <button type="button" class="opt-btn" data-val="Seated with delegation">Seated with
+                    delegation</button>
+                  <button type="button" class="opt-btn" data-val="Religious/Cultural offerings">Religious/Cultural
+                    offerings</button>
+                  <button type="button" class="opt-btn" data-val="Handshaking foreign dignitary">Handshaking foreign
+                    dignitary</button>
+                  <button type="button" class="opt-btn" data-val="Saluting / Receiving Guard of Honour">Saluting /
+                    Receiving Guard of Honour</button>
+                  <button type="button" class="opt-btn" data-val="Gesturing dynamically">Gesturing dynamically</button>
+                  <button type="button" class="opt-btn" data-val="Waving to public">Waving to public</button>
+                  <button type="button" class="opt-btn" data-val="Seated at conference table">Seated at conference
+                    table</button>
+                </div>
+                <div class="category-add-row">
+                  <input type="text" class="inline-tag-input" id="addMovementInput"
+                    placeholder="+ Add custom movement / action..." data-group="movementOptions" data-multi="true" />
+                  <button type="button" class="btn-add-inline" id="addMovementBtn">+ Add Tag</button>
+                </div>
+              </div>
+
+              <!-- Mood & Tone -->
+              <div class="tag-group">
+                <label>Mood & Tone (Multi-select)</label>
+                <div class="pill-options multi" id="moodOptions">
+                  <button type="button" class="opt-btn" data-val="Formal">Formal</button>
+                  <button type="button" class="opt-btn" data-val="Friendly">Friendly</button>
+                  <button type="button" class="opt-btn" data-val="Casual">Casual</button>
+                  <button type="button" class="opt-btn" data-val="Dignified">Dignified</button>
+                  <button type="button" class="opt-btn" data-val="Diplomatic">Diplomatic</button>
+                  <button type="button" class="opt-btn" data-val="Solemn">Solemn</button>
+                  <button type="button" class="opt-btn" data-val="Energetic">Energetic</button>
+                  <button type="button" class="opt-btn" data-val="Warm">Warm</button>
+                  <button type="button" class="opt-btn" data-val="Focused">Focused</button>
+                  <button type="button" class="opt-btn" data-val="Reassuring">Reassuring</button>
+                </div>
+                <div class="category-add-row">
+                  <input type="text" class="inline-tag-input" id="addMoodInput"
+                    placeholder="+ Add custom mood / tone..." data-group="moodOptions" data-multi="true" />
+                  <button type="button" class="btn-add-inline" id="addMoodBtn">+ Add Tag</button>
+                </div>
+              </div>
+
+              <!-- Emotions -->
+              <div class="tag-group">
+                <label>Displayed Emotions (Multi-select)</label>
+                <div class="pill-options multi" id="emotionOptions">
+                  <button type="button" class="opt-btn" data-val="Confident">Confident</button>
+                  <button type="button" class="opt-btn" data-val="Happy">Happy</button>
+                  <button type="button" class="opt-btn" data-val="Emotional">Emotional</button>
+                  <button type="button" class="opt-btn" data-val="Cheerful">Cheerful</button>
+                  <button type="button" class="opt-btn" data-val="Serious">Serious</button>
+                  <button type="button" class="opt-btn" data-val="Attentive">Attentive</button>
+                  <button type="button" class="opt-btn" data-val="Determined">Determined</button>
+                  <button type="button" class="opt-btn" data-val="Grateful">Grateful</button>
+                </div>
+                <div class="category-add-row">
+                  <input type="text" class="inline-tag-input" id="addEmotionInput"
+                    placeholder="+ Add custom displayed emotion..." data-group="emotionOptions" data-multi="true" />
+                  <button type="button" class="btn-add-inline" id="addEmotionBtn">+ Add Tag</button>
+                </div>
+              </div>
+
+              <!-- Location Tag with Google/Leaflet Map Picker -->
+              <div class="tag-group full-width">
+                <label>Location & Venue (Click on Map or select preset)</label>
+                <div class="location-picker-container">
+                  <div class="location-controls">
+                    <input type="text" id="locationInput"
+                      placeholder="Location name (e.g. Presidential Secretariat, Colombo / Parliament)" />
+                    <div class="preset-locations" id="locationPresets">
+                      <button type="button" class="preset-btn" data-name="Presidential Secretariat, Colombo 01"
+                        data-lat="6.9328" data-lng="79.8436">🏛️ Presidential Secretariat</button>
+                      <button type="button" class="preset-btn" data-name="President's House, Fort, Colombo"
+                        data-lat="6.9360" data-lng="79.8415">🏰 President's House</button>
+                      <button type="button" class="preset-btn"
+                        data-name="Parliament of Sri Lanka, Sri Jayawardenepura Kotte" data-lat="6.8887"
+                        data-lng="79.9195">📜 Parliament (Kotte)</button>
+                      <button type="button" class="preset-btn" data-name="Temple Trees, Colombo" data-lat="6.9150"
+                        data-lng="79.8510">🏢 Temple Trees</button>
+                      <button type="button" class="preset-btn" data-name="Bandaranaike Int. Airport (BIA), Katunayake"
+                        data-lat="7.1808" data-lng="79.8841">✈️ BIA Airport (Katunayake)</button>
+                      <button type="button" class="preset-btn"
+                        data-name="Sri Dalada Maligawa (Temple of the Tooth), Kandy" data-lat="7.2936"
+                        data-lng="80.6413">🛕 Temple of the Tooth (Kandy)</button>
+                      <button type="button" class="preset-btn" data-name="Colombo Port City" data-lat="6.9375"
+                        data-lng="79.8395">⚓ Port City Colombo</button>
+                      <button type="button" class="preset-btn" data-name="Presidential Pavilion, Nuwara Eliya"
+                        data-lat="6.9698" data-lng="80.7672">🌲 President Pavilion (Nuwara Eliya)</button>
+                    </div>
+                  </div>
+                  <!-- Interactive Map Container -->
+                  <div id="mapContainer" class="map-container"></div>
+                </div>
+              </div>
+
+              <!-- Custom Tags -->
+              <div class="tag-group full-width">
+                <label>Custom Freeform Tags</label>
+                <div class="custom-tags-box">
+                  <div class="tags-container" id="customTagsContainer"></div>
+                  <input type="text" id="customTagInput" placeholder="Type a custom tag and press Enter..." />
+                </div>
+              </div>
+
+              <!-- Summary -->
+              <div class="tag-group full-width">
+                <label>Summary / Log Comment</label>
+                <textarea id="summaryInput" rows="2"
+                  placeholder="Brief 1-2 sentence description of the footage content..."></textarea>
+              </div>
+
+              <!-- Save Action Bar -->
+              <div class="tag-group full-width tag-save-bar">
+                <button type="button" id="applyToBelowBtnBottom" class="btn btn-apply-below">
+                  <span>⬇️</span> Copy Tags to All Footages Below
+                </button>
+                <div class="save-bar-right">
+                  <span class="auto-save-hint">⚡ Auto-saves automatically when switching footages</span>
+                  <button type="button" id="saveTagsBtnBottom" class="btn btn-success btn-large-save">
+                    <span>💾</span> Save Video Tags & Export XMP Sidecar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- External Hard Drive Backup Studio Section -->
+          <div class="section-container backup-section">
+            <div class="section-title">
+              <h3>📦 External Hard Drive Backup Studio</h3>
+              <span class="subtext"><span id="backupSelectedCounter">0</span> footage(s) marked for backup</span>
+            </div>
+
+            <div class="backup-form-grid">
+              <div class="backup-field-row">
+                <div class="backup-field">
+                  <label>External Hard Drive Destination Path</label>
+                  <input type="text" id="backupDestinationInput"
+                    placeholder="Enter external path (e.g. E:\President_Archive or F:\SriLanka_Footage)" />
+                </div>
+                <div class="backup-field">
+                  <label>New Folder Name for Backup</label>
+                  <input type="text" id="backupFolderNameInput"
+                    placeholder="Enter new folder name (e.g. 2026-07-20_Kandy_Speech_Selection)" />
+                </div>
+              </div>
+
+              <div class="backup-options-row">
+                <label class="checkbox-label"><input type="checkbox" id="backupIncludeXmp" checked /> Copy / Generate
+                  XMP sidecars for Premiere Pro & DaVinci</label>
+                <label class="checkbox-label"><input type="checkbox" id="backupIncludeMeta" checked /> Generate
+                  metadata.json & tags.csv in backup folder</label>
+              </div>
+
+              <div class="backup-action-row">
+                <button type="button" id="startBackupBtn" class="btn btn-primary btn-backup">
+                  <span>💾</span> Backup Marked Footages & XMP
+                </button>
+              </div>
+
+              <div class="backup-status-banner hidden" id="backupStatusBanner"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div class="modal hidden" id="lightboxModal">
+    <div class="modal-content">
+      <span class="modal-close" id="lightboxClose">&times;</span>
+      <img id="lightboxImg" src="" alt="Enlarged snapshot" />
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- App JS -->
+  <script src="/static/js/app.js"></script>
+</body>
+
+</html>
