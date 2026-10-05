@@ -1,4 +1,4 @@
-# PMD Photo Reviewer & Tagging Studio 📸
+# Photo Reviewer & Tagging Studio 📸
 
 A powerful local web application built with Python (FastAPI), Pillow, OpenCV, and Vanilla JS for scanning photo directories, parsing camera EXIF metadata, interactive photo review (zoom, pan, rotate, 1:1 view), tagging official presidential photography, generating Adobe Lightroom & Capture One compliant XMP sidecars, AI-powered image analysis via Google Gemini, and batch external backup.
 
