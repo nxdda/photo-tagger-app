@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PMD - Photo Reviewer & Tagging Studio</title>
+  <title>PMD - Photo Reviewer &amp; Tagging Studio</title>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,26 +26,42 @@
         </div>
         <div class="brand-text">
           <h1>PMD Photo Reviewer</h1>
-          <p class="subtitle">Official Media, EXIF & Lightroom XMP Tagging Studio</p>
+          <p class="subtitle">Official Media, EXIF &amp; Lightroom XMP Studio</p>
         </div>
       </div>
 
       <!-- Folder Bar -->
       <div class="folder-bar">
-        <input type="text" id="folderInput" placeholder="Enter local folder path (e.g. C:\Photos\President_SriLanka)" />
-        <button id="scanBtn" class="btn btn-primary">
+        <input type="text" id="folderInput" placeholder="Enter local folder path or click Browse..." />
+        <button type="button" id="browseFolderBtn" class="btn btn-secondary btn-icon-text" title="Browse local folder">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+          <span>Browse</span>
+        </button>
+        <button type="button" id="scanBtn" class="btn btn-primary">
           <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
-          <span>Open Folder</span>
+          <span>Open</span>
         </button>
       </div>
 
-      <div class="api-key-bar">
-        <input type="password" id="geminiApiKeyInput" placeholder="Gemini API Key (Optional)"
-          title="Enter your Gemini API key to enable cloud AI vision analysis" />
-      </div>
+      <!-- Navbar Right Actions -->
+      <div class="navbar-actions">
+        <div class="stats-badge" id="statsBadge" title="Tagged photos in current folder">
+          <span id="taggedCount">0</span> / <span id="totalCount">0</span> Tagged
+        </div>
 
-      <div class="stats-badge" id="statsBadge">
-        <span id="taggedCount">0</span> / <span id="totalCount">0</span> Tagged
+        <button type="button" id="openBackupModalBtn" class="btn btn-backup-nav" title="Open External Hard Drive Backup Studio">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3s3 1.34 3 3s-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+          <span>Backup</span>
+          <span class="nav-count-pill" id="backupNavCount">0</span>
+        </button>
+
+        <button type="button" id="openShortcutsBtn" class="btn btn-icon-only" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5c0-2.21-1.79-4-4-4z"/></svg>
+        </button>
+
+        <button type="button" id="openSettingsBtn" class="btn btn-icon-only" title="Studio Settings (Gemini API Key &amp; Defaults)" aria-label="Studio Settings">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94c0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+        </button>
       </div>
     </header>
 
@@ -55,18 +71,32 @@
       <aside class="sidebar">
         <div class="sidebar-header">
           <div class="sidebar-title-row">
-            <h3>Photos & Images</h3>
+            <h3>Photos &amp; Images</h3>
             <span class="marked-count-badge" id="markedBackupBadge">0 Marked</span>
           </div>
-          <input type="text" id="filterInput" placeholder="Filter photos by name, tag, or camera..." />
+          <input type="text" id="filterInput" placeholder="Search name, tag, camera, location..." />
+
+          <!-- Quick Filter Chips -->
+          <div class="sidebar-filter-chips" id="sidebarFilterChips" role="group" aria-label="Filter photos by status">
+            <button type="button" class="filter-chip active" data-filter="all">All</button>
+            <button type="button" class="filter-chip" data-filter="untagged">Untagged</button>
+            <button type="button" class="filter-chip" data-filter="tagged">Tagged</button>
+            <button type="button" class="filter-chip" data-filter="marked">Marked</button>
+          </div>
+
           <div class="sidebar-backup-bar">
             <label class="backup-select-all-label">
-              <input type="checkbox" id="selectAllBackup" /> Select All for Backup
+              <input type="checkbox" id="selectAllBackup" /> Select All
             </label>
+            <button type="button" id="batchRenameBtn" class="btn-sidebar-action" title="Batch rename photos to [Date]_[Photographer]_[EventInitials]_[SeqNum].ext">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M2.5 2.5h6l12.8 12.8c.8.8.8 2.1 0 2.8l-5.7 5.7c-.8.8-2.1.8-2.8 0L2.5 11v-8.5zm3 3A1.5 1.5 0 1 0 7 4a1.5 1.5 0 0 0-1.5 1.5z"/></svg>
+              <span>Batch Rename</span>
+            </button>
           </div>
         </div>
+
         <div class="video-list" id="photoList">
-          <div class="empty-state">No folder opened yet. Enter a path above and click Open Folder.</div>
+          <div class="empty-state">No folder opened yet. Click <strong>Browse</strong> or enter a path above and press <strong>Open</strong>.</div>
         </div>
       </aside>
 
@@ -76,430 +106,402 @@
           <div class="icon">
             <svg class="svg-icon lg" viewBox="0 0 24 24"><path fill="currentColor" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
           </div>
-          <h2>Select a photo from the sidebar</h2>
-          <p>Scan a photo directory to view EXIF camera metadata, tag engagement, composition, shot type, location,
-            generate Lightroom/Capture One XMP sidecar files, and backup marked photos.</p>
+          <h2>Open a photo folder to begin</h2>
+          <p>Scan a local directory to review high-resolution photos side-by-side with taxonomy tagging, inspect EXIF camera metadata, export Lightroom XMP sidecars, and back up with embedded EXIF/XMP metadata.</p>
+          <div class="empty-shortcuts-hint">
+            <span><kbd>←</kbd> <kbd>→</kbd> Navigate</span>
+            <span><kbd>B</kbd> Mark Backup</span>
+            <span><kbd>A</kbd> AI Suggest</span>
+            <span><kbd>F</kbd> Lightbox</span>
+            <span>Auto-save enabled</span>
+          </div>
         </div>
 
         <div class="workspace-active hidden" id="workspaceActive">
-          <!-- Folder Session Metadata (Applies to Whole Folder) -->
-          <div class="section-container session-header-container">
-            <div class="section-title">
-              <h3>Folder Session Metadata (Applies to All Photos in Folder)</h3>
-              <span class="subtext">Set Photographer, Event Name, Event Date & Location once for the entire directory</span>
-            </div>
-            <div class="session-fields-grid">
-              <div class="session-field">
-                <label class="sub-label">Photographer Name</label>
-                <input type="text" id="photographerInput" class="text-field-input" placeholder="Photographer name (e.g. John Doe)" />
+          <!-- Collapsible Folder Session Metadata & Map Bar -->
+          <div class="session-bar-wrap" id="sessionBarWrap">
+            <div class="session-summary-strip" id="sessionSummaryStrip">
+              <div class="session-summary-items">
+                <span class="session-chip"><strong>Photographer:</strong> <span id="summaryPhotographer">Not set</span></span>
+                <span class="session-chip"><strong>Event:</strong> <span id="summaryEvent">Not set</span></span>
+                <span class="session-chip"><strong>Date:</strong> <span id="summaryDate">Auto</span></span>
+                <span class="session-chip"><strong>Location:</strong> <span id="summaryLocation">Not set</span></span>
               </div>
-              <div class="session-field">
-                <label class="sub-label">Event Name</label>
-                <input type="text" id="eventNameInput" class="text-field-input" placeholder="Event title (e.g. Presidential Briefing 2026)" />
-              </div>
-              <div class="session-field">
-                <label class="sub-label">Event Date (Auto-syncs with EXIF if present)</label>
-                <input type="date" id="eventDateInput" class="date-picker-input" />
-              </div>
+              <button type="button" id="toggleSessionDrawerBtn" class="btn btn-secondary btn-compact" aria-expanded="false">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5a2.5 2.5 0 0 1 0 5z"/></svg>
+                <span>Edit Session &amp; Map</span>
+                <span class="chevron" id="sessionChevron">▾</span>
+              </button>
             </div>
 
-            <!-- Location & Venue Section -->
-            <div class="session-location-wrap" style="margin-top: 14px;">
-              <label class="sub-label">Location & Venue (Click Map, select preset, or auto-pinned via EXIF GPS)</label>
-              <div class="location-picker-container" style="margin-top: 6px;">
-                <div class="location-controls">
-                  <input type="text" id="locationInput"
-                    placeholder="Location name (e.g. Presidential Secretariat, Colombo / Parliament)" />
-                  <div class="preset-locations" id="locationPresets">
-                    <button type="button" class="preset-btn" data-name="Presidential Secretariat, Colombo 01"
-                      data-lat="6.9328" data-lng="79.8436">Presidential Secretariat</button>
-                    <button type="button" class="preset-btn" data-name="President's House, Fort, Colombo"
-                      data-lat="6.9360" data-lng="79.8415">President's House</button>
-                    <button type="button" class="preset-btn"
-                      data-name="Parliament of Sri Lanka, Sri Jayawardenepura Kotte" data-lat="6.8887"
-                      data-lng="79.9195">Parliament (Kotte)</button>
-                    <button type="button" class="preset-btn" data-name="Temple Trees, Colombo" data-lat="6.9150"
-                      data-lng="79.8510">Temple Trees</button>
-                    <button type="button" class="preset-btn" data-name="Bandaranaike Int. Airport (BIA), Katunayake"
-                      data-lat="7.1808" data-lng="79.8841">BIA Airport (Katunayake)</button>
-                    <button type="button" class="preset-btn"
-                      data-name="Sri Dalada Maligawa (Temple of the Tooth), Kandy" data-lat="7.2936"
-                      data-lng="80.6413">Temple of the Tooth (Kandy)</button>
-                    <button type="button" class="preset-btn" data-name="Colombo Port City" data-lat="6.9375"
-                      data-lng="79.8395">Port City Colombo</button>
-                    <button type="button" class="preset-btn" data-name="Presidential Pavilion, Nuwara Eliya"
-                      data-lat="6.9698" data-lng="80.7672">President Pavilion (Nuwara Eliya)</button>
+            <!-- Collapsible Session & Map Drawer -->
+            <div class="session-drawer hidden" id="sessionDrawer">
+              <div class="session-fields-grid">
+                <div class="session-field">
+                  <label class="sub-label" for="photographerInput">Photographer Name</label>
+                  <input type="text" id="photographerInput" class="text-field-input" placeholder="e.g. Nimal Perera" />
+                </div>
+                <div class="session-field">
+                  <label class="sub-label" for="eventNameInput">Event Name</label>
+                  <input type="text" id="eventNameInput" class="text-field-input" placeholder="e.g. Presidential Briefing 2026" />
+                </div>
+                <div class="session-field">
+                  <label class="sub-label" for="eventDateInput">Event Date (Auto-syncs EXIF)</label>
+                  <input type="date" id="eventDateInput" class="date-picker-input" />
+                </div>
+              </div>
+
+              <div class="session-location-wrap">
+                <label class="sub-label" for="locationInput">Location &amp; Venue (Click map, choose preset, or auto-pinned via EXIF GPS)</label>
+                <div class="location-picker-grid">
+                  <div class="location-controls">
+                    <input type="text" id="locationInput"
+                      placeholder="Location name (e.g. Presidential Secretariat, Colombo)" />
+                    <div class="preset-locations" id="locationPresets">
+                      <button type="button" class="preset-btn" data-name="Presidential Secretariat, Colombo 01"
+                        data-lat="6.9328" data-lng="79.8436">Presidential Secretariat</button>
+                      <button type="button" class="preset-btn" data-name="President's House, Fort, Colombo"
+                        data-lat="6.9360" data-lng="79.8415">President's House</button>
+                      <button type="button" class="preset-btn"
+                        data-name="Parliament of Sri Lanka, Sri Jayawardenepura Kotte" data-lat="6.8887"
+                        data-lng="79.9195">Parliament (Kotte)</button>
+                      <button type="button" class="preset-btn" data-name="Temple Trees, Colombo" data-lat="6.9150"
+                        data-lng="79.8510">Temple Trees</button>
+                      <button type="button" class="preset-btn" data-name="Bandaranaike Int. Airport (BIA), Katunayake"
+                        data-lat="7.1808" data-lng="79.8841">BIA Airport</button>
+                      <button type="button" class="preset-btn"
+                        data-name="Sri Dalada Maligawa (Temple of the Tooth), Kandy" data-lat="7.2936"
+                        data-lng="80.6413">Temple of the Tooth</button>
+                      <button type="button" class="preset-btn" data-name="Colombo Port City" data-lat="6.9375"
+                        data-lng="79.8395">Port City</button>
+                      <button type="button" class="preset-btn" data-name="Presidential Pavilion, Nuwara Eliya"
+                        data-lat="6.9698" data-lng="80.7672">Nuwara Eliya</button>
+                    </div>
+                  </div>
+                  <div id="mapContainer" class="map-container"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Studio Workspace: Left Photo Viewer | Right Tagging Panel -->
+          <div class="studio-split">
+            <!-- Left Column: Sticky Photo Viewer & EXIF -->
+            <div class="viewer-column">
+              <!-- Photo Header & Quick Actions -->
+              <div class="photo-detail-header">
+                <div class="video-info">
+                  <div class="title-nav-row">
+                    <div class="photo-nav-arrows">
+                      <button type="button" id="prevPhotoBtn" class="btn-nav-arrow" title="Previous Photo (←)" aria-label="Previous Photo">&#8592;</button>
+                      <button type="button" id="nextPhotoBtn" class="btn-nav-arrow" title="Next Photo (→)" aria-label="Next Photo">&#8594;</button>
+                    </div>
+                    <h2 id="currentPhotoTitle" title="">photo_01.jpg</h2>
+                  </div>
+                  <div class="meta-pills">
+                    <span class="pill" id="currentPhotoRes">6000x4000</span>
+                    <span class="pill" id="currentPhotoMP">24.0 MP</span>
+                    <span class="pill" id="currentPhotoSize">12.4 MB</span>
+                    <span class="pill pill-classification cls-unclassified" id="currentPhotoClassification">Unclassified</span>
+                    <span class="pill pill-status status-untagged" id="currentPhotoStatus">Untagged</span>
                   </div>
                 </div>
-                <!-- Interactive Map Container -->
-                <div id="mapContainer" class="map-container"></div>
-              </div>
-            </div>
-          </div>
 
-          <!-- Photo Header -->
-          <div class="video-detail-bar">
-            <div class="video-info">
-              <h2 id="currentPhotoTitle">photo_01.jpg</h2>
-              <div class="meta-pills">
-                <span class="pill" id="currentPhotoRes">6000x4000</span>
-                <span class="pill" id="currentPhotoMP">24.0 MP</span>
-                <span class="pill" id="currentPhotoSize">12.4 MB</span>
-                <span class="pill pill-classification" id="currentPhotoClassification">Unclassified</span>
-                <span class="pill pill-status" id="currentPhotoStatus">Untagged</span>
-              </div>
-            </div>
-
-            <div class="action-buttons">
-              <button id="batchRenameBtn" class="btn btn-secondary btn-rename" title="Batch rename photos to [Date]_[Photographer]_[EventNameInitials]_[SeqNum].ext">
-                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M2.5 2.5h6l12.8 12.8c.8.8.8 2.1 0 2.8l-5.7 5.7c-.8.8-2.1.8-2.8 0L2.5 11v-8.5zm3 3A1.5 1.5 0 1 0 7 4a1.5 1.5 0 0 0-1.5 1.5z"/></svg>
-                <span>Batch Rename</span>
-              </button>
-              <button id="markBackupBtn" class="btn btn-secondary btn-mark">
-                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3l7 3V5c0-1.1-.9-2-2-2z"/></svg>
-                <span>Mark Backup</span>
-              </button>
-              <button id="aiSuggestBtn" class="btn btn-ai">
-                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2L9.5 7.5L4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2zm-7 14l-1.25 2.75L1 20l2.75 1.25L5 24l1.25-2.75L9 20l-2.75-1.25L5 16z"/></svg>
-                <span>AI Suggest Tags</span>
-              </button>
-              <button id="applyToBelowBtn" class="btn btn-apply-below"
-                title="Copy current photo's tags to all photos below in the list">
-                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M11 4v12l-4-4l-1.4 1.4L12 20l6.4-6.6L17 12l-4 4V4h-2z"/></svg>
-                <span>Copy to Below</span>
-              </button>
-              <button id="clearTagsBtn" class="btn btn-danger-outline" title="Remove all post-added tags for this photo">
-                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-                <span>Clear All Tags</span>
-              </button>
-              <button id="saveTagsBtn" class="btn btn-success">
-                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3s3 1.34 3 3s-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
-                <span>Save & Export XMP</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Interactive Image Viewer Container -->
-          <div class="section-container photo-viewer-container">
-            <div class="section-title viewer-title-bar">
-              <h3>Interactive Photo Viewer</h3>
-              <div class="viewer-instructions">Scroll wheel to Zoom | Drag to Pan | Double-click to Reset</div>
-            </div>
-
-            <div class="photo-stage-wrapper">
-              <!-- Floating Zoom Toolbar -->
-              <div class="photo-toolbar">
-                <button type="button" id="zoomInBtn" title="Zoom In (+)">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                </button>
-                <button type="button" id="zoomOutBtn" title="Zoom Out (-)">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19 13H5v-2h14v2z"/></svg>
-                </button>
-                <button type="button" id="zoom100Btn" title="1:1 Actual Size">100%</button>
-                <button type="button" id="rotateBtn" title="Rotate 90°">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.52-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.89-1.6-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61v-2.02c-.87-.14-1.72-.52-2.47-1.02L7.1 18.32zM13 4.07v2.02c.87.14 1.72.52 2.47 1.02l1.41-1.41c-1.16-.9-2.51-1.45-3.88-1.63zM16.89 15.47l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.88h-2.02c-.14.87-.52 1.72-1.02 2.47zM18.33 7.1l-1.41 1.41c.51.75.88 1.6 1.01 2.49h2.02c-.17-1.39-.72-2.73-1.62-3.9zM13 17.91v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.41-1.41c-.75.5-1.6.88-2.49 1.01z"/></svg>
-                </button>
-                <button type="button" id="resetZoomBtn" title="Fit to Screen">Fit</button>
-                <button type="button" id="fullscreenBtn" title="Lightbox Fullscreen">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-                </button>
+                <div class="viewer-quick-actions">
+                  <button type="button" id="markBackupBtn" class="btn btn-secondary btn-mark" title="Toggle Mark for Backup (B)">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3l7 3V5c0-1.1-.9-2-2-2z"/></svg>
+                    <span>Mark Backup</span>
+                  </button>
+                  <button type="button" id="aiSuggestBtn" class="btn btn-ai" title="Auto-suggest tags with Gemini AI (A)">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2L9.5 7.5L4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2zm-7 14l-1.25 2.75L1 20l2.75 1.25L5 24l1.25-2.75L9 20l-2.75-1.25L5 16z"/></svg>
+                    <span>AI Suggest</span>
+                  </button>
+                </div>
               </div>
 
-              <!-- Main Interactive Image viewport -->
-              <div class="photo-viewport" id="photoViewport">
-                <img id="photoViewerImg" src="" alt="Selected Photo" draggable="false" />
+              <!-- Interactive Photo Stage -->
+              <div class="photo-stage-wrapper">
+                <div class="photo-toolbar" role="toolbar" aria-label="Image viewer controls">
+                  <button type="button" id="zoomOutBtn" title="Zoom Out" aria-label="Zoom Out">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19 13H5v-2h14v2z"/></svg>
+                  </button>
+                  <span class="zoom-level-badge" id="zoomLevelBadge">Fit</span>
+                  <button type="button" id="zoomInBtn" title="Zoom In" aria-label="Zoom In">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                  </button>
+                  <span class="toolbar-divider"></span>
+                  <button type="button" id="zoom100Btn" title="Actual Pixel Size (1:1)" aria-label="Actual Size 100%">1:1</button>
+                  <button type="button" id="resetZoomBtn" title="Fit to Screen (Double-click)" aria-label="Fit to Screen">Fit</button>
+                  <button type="button" id="rotateBtn" title="Rotate 90° (R)" aria-label="Rotate 90 degrees">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.52-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.89-1.6-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61v-2.02c-.87-.14-1.72-.52-2.47-1.02L7.1 18.32zM13 4.07v2.02c.87.14 1.72.52 2.47 1.02l1.41-1.41c-1.16-.9-2.51-1.45-3.88-1.63zM16.89 15.47l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.88h-2.02c-.14.87-.52 1.72-1.02 2.47zM18.33 7.1l-1.41 1.41c.51.75.88 1.6 1.01 2.49h2.02c-.17-1.39-.72-2.73-1.62-3.9zM13 17.91v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.41-1.41c-.75.5-1.6.88-2.49 1.01z"/></svg>
+                  </button>
+                  <button type="button" id="fullscreenBtn" title="Fullscreen Lightbox (F)" aria-label="Fullscreen Lightbox">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                  </button>
+                </div>
+
+                <div class="photo-viewport" id="photoViewport">
+                  <img id="photoViewerImg" src="" alt="Selected Photo" draggable="false" />
+                </div>
+              </div>
+
+              <!-- EXIF Metadata Strip -->
+              <div class="exif-panel" id="exifPanel">
+                <div class="exif-badge-item">
+                  <span class="exif-label">Camera</span>
+                  <span class="exif-value" id="exifCamera">--</span>
+                </div>
+                <div class="exif-badge-item">
+                  <span class="exif-label">Lens</span>
+                  <span class="exif-value" id="exifLens">--</span>
+                </div>
+                <div class="exif-badge-item">
+                  <span class="exif-label">Exposure</span>
+                  <span class="exif-value" id="exifExposure">--</span>
+                </div>
+                <div class="exif-badge-item">
+                  <span class="exif-label">Focal Length</span>
+                  <span class="exif-value" id="exifFocal">--</span>
+                </div>
+                <div class="exif-badge-item">
+                  <span class="exif-label">Date Taken</span>
+                  <span class="exif-value" id="exifDate">--</span>
+                </div>
+                <div class="exif-badge-item">
+                  <span class="exif-label">EXIF GPS</span>
+                  <span class="exif-value" id="exifGps">--</span>
+                </div>
               </div>
             </div>
 
-            <!-- EXIF Metadata Info Panel -->
-            <div class="exif-panel" id="exifPanel">
-              <div class="exif-badge-item">
-                <span class="exif-label">Camera</span>
-                <span class="exif-value" id="exifCamera">--</span>
-              </div>
-              <div class="exif-badge-item">
-                <span class="exif-label">Lens</span>
-                <span class="exif-value" id="exifLens">--</span>
-              </div>
-              <div class="exif-badge-item">
-                <span class="exif-label">Exposure</span>
-                <span class="exif-value" id="exifExposure">--</span>
-              </div>
-              <div class="exif-badge-item">
-                <span class="exif-label">Focal Length</span>
-                <span class="exif-value" id="exifFocal">--</span>
-              </div>
-              <div class="exif-badge-item">
-                <span class="exif-label">Date Taken</span>
-                <span class="exif-value" id="exifDate">--</span>
-              </div>
-              <div class="exif-badge-item">
-                <span class="exif-label">EXIF GPS</span>
-                <span class="exif-value" id="exifGps">--</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Categorized Tagging Form -->
-          <div class="section-container tagging-section">
-            <div class="section-title">
-              <h3>Metadata Tagging & Sri Lanka Presidential Photo Taxonomy</h3>
-            </div>
-
-            <div class="tag-form-grid">
-              <!-- Security Classification Level (Single Select) -->
-              <div class="tag-group full-width classification-group">
-                <label>Security Classification Level (Single Select)</label>
-                <div class="pill-options single" id="classificationOptions">
-                  <button type="button" class="opt-btn btn-cls-ts" data-val="Top Secret (TS)">Top Secret (TS)</button>
-                  <button type="button" class="opt-btn btn-cls-secret" data-val="Secret">Secret</button>
-                  <button type="button" class="opt-btn btn-cls-confidential" data-val="Confidential">Confidential</button>
-                  <button type="button" class="opt-btn btn-cls-restricted" data-val="Restricted">Restricted</button>
-                  <button type="button" class="opt-btn btn-cls-controlled" data-val="Controlled">Controlled</button>
-                  <button type="button" class="opt-btn btn-cls-unclassified" data-val="Unclassified">Unclassified</button>
-                </div>
-                <div class="category-add-row">
-                  <input type="text" class="inline-tag-input" id="addClassificationInput"
-                    placeholder="+ Add custom classification level..." data-group="classificationOptions"
-                    data-multi="false" />
-                  <button type="button" class="btn-add-inline" id="addClassificationBtn">+ Add Level</button>
-                </div>
-              </div>
-
-              <!-- Time of Day -->
-              <div class="tag-group full-width">
-                <label>Time of Day (Multi-select)</label>
-                <div class="pill-options multi" id="timeOfDayOptions">
-                  <button type="button" class="opt-btn" data-val="Day-time">Day-time</button>
-                  <button type="button" class="opt-btn" data-val="Night-time">Night-time</button>
-                  <button type="button" class="opt-btn" data-val="Morning / Dawn">Morning / Dawn</button>
-                  <button type="button" class="opt-btn" data-val="Afternoon">Afternoon</button>
-                  <button type="button" class="opt-btn" data-val="Dusk / Evening">Dusk / Evening</button>
-                  <button type="button" class="opt-btn" data-val="Late Night">Late Night</button>
-                </div>
-              </div>
-
-              <!-- Engagement Type -->
-              <div class="tag-group">
-                <label>Engagement Type (Multi-select)</label>
-                <div class="pill-options multi" id="engagementOptions">
-                  <button type="button" class="opt-btn" data-val="Address to the Nation">Address to the Nation</button>
-                  <button type="button" class="opt-btn" data-val="Public Engagement">Public Engagement</button>
-                  <button type="button" class="opt-btn" data-val="Children Engagement">Children Engagement</button>
-                  <button type="button" class="opt-btn" data-val="Military Engagement">Military Engagement</button>
-                  <button type="button" class="opt-btn" data-val="Ceremonial Engagement">Ceremonial Engagement</button>
-                  <button type="button" class="opt-btn" data-val="Bilateral Summit & Foreign Delegation">Bilateral Summit & Foreign Delegation</button>
-                  <button type="button" class="opt-btn" data-val="Diplomatic Credentials Ceremony">Diplomatic Credentials Ceremony</button>
-                  <button type="button" class="opt-btn" data-val="District Inspection Visit">District Inspection Visit</button>
-                  <button type="button" class="opt-btn" data-val="State Banquet & Reception">State Banquet & Reception</button>
-                  <button type="button" class="opt-btn" data-val="Press Briefing">Press Briefing</button>
-                  <button type="button" class="opt-btn" data-val="Religious / Cultural Ceremony">Religious / Cultural Ceremony</button>
-                  <button type="button" class="opt-btn" data-val="Airport Arrival / Departure">Airport Arrival / Departure</button>
-                </div>
-                <div class="category-add-row">
-                  <input type="text" class="inline-tag-input" id="addEngagementInput"
-                    placeholder="+ Add custom engagement type..." data-group="engagementOptions" data-multi="true" />
-                  <button type="button" class="btn-add-inline" id="addEngagementBtn">+ Add Tag</button>
-                </div>
-              </div>
-
-              <!-- Shot Type & Composition -->
-              <div class="tag-group">
-                <label>Shot Type & Composition (Multi-select)</label>
-                <div class="pill-options multi" id="shotTypeOptions">
-                  <button type="button" class="opt-btn" data-val="Official Portrait">Official Portrait</button>
-                  <button type="button" class="opt-btn" data-val="Close-Up">Close-Up</button>
-                  <button type="button" class="opt-btn" data-val="Medium Shot">Medium Shot</button>
-                  <button type="button" class="opt-btn" data-val="Wide Angle">Wide Angle</button>
-                  <button type="button" class="opt-btn" data-val="Group Photo">Group Photo</button>
-                  <button type="button" class="opt-btn" data-val="Candid Shot">Candid Shot</button>
-                  <button type="button" class="opt-btn" data-val="Podium Speech">Podium Speech</button>
-                  <button type="button" class="opt-btn" data-val="Handshake Photo">Handshake Photo</button>
-                  <button type="button" class="opt-btn" data-val="Ceremonial Action">Ceremonial Action</button>
-                </div>
-                <div class="category-add-row">
-                  <input type="text" class="inline-tag-input" id="addShotTypeInput"
-                    placeholder="+ Add custom shot type..." data-group="shotTypeOptions" data-multi="true" />
-                  <button type="button" class="btn-add-inline" id="addShotTypeBtn">+ Add Tag</button>
-                </div>
-              </div>
-
-              <!-- Movement & Action / Pose -->
-              <div class="tag-group">
-                <label>Movement, Pose & Action (Multi-select)</label>
-                <div class="pill-options multi" id="movementOptions">
-                  <button type="button" class="opt-btn" data-val="Straight Walk/Entry">Straight Walk/Entry</button>
-                  <button type="button" class="opt-btn" data-val="Standing at podium">Standing at podium</button>
-                  <button type="button" class="opt-btn" data-val="Walking with delegation">Walking with delegation</button>
-                  <button type="button" class="opt-btn" data-val="Seated with delegation">Seated with delegation</button>
-                  <button type="button" class="opt-btn" data-val="Religious/Cultural offerings">Religious/Cultural offerings</button>
-                  <button type="button" class="opt-btn" data-val="Handshaking foreign dignitary">Handshaking foreign dignitary</button>
-                  <button type="button" class="opt-btn" data-val="Saluting / Receiving Guard of Honour">Saluting / Receiving Guard of Honour</button>
-                  <button type="button" class="opt-btn" data-val="Gesturing dynamically">Gesturing dynamically</button>
-                  <button type="button" class="opt-btn" data-val="Waving to public">Waving to public</button>
-                  <button type="button" class="opt-btn" data-val="Seated at conference table">Seated at conference table</button>
-                </div>
-                <div class="category-add-row">
-                  <input type="text" class="inline-tag-input" id="addMovementInput"
-                    placeholder="+ Add custom movement / action..." data-group="movementOptions" data-multi="true" />
-                  <button type="button" class="btn-add-inline" id="addMovementBtn">+ Add Tag</button>
-                </div>
-              </div>
-
-              <!-- Environment & Lighting -->
-              <div class="tag-group">
-                <label>Environment & Lighting (Multi-select)</label>
-                <div class="pill-options multi" id="lightingOptions">
-                  <button type="button" class="opt-btn" data-val="Indoor Lighting">Indoor Lighting</button>
-                  <button type="button" class="opt-btn" data-val="Outdoor Daylight">Outdoor Daylight</button>
-                  <button type="button" class="opt-btn" data-val="Natural Light">Natural Light</button>
-                  <button type="button" class="opt-btn" data-val="Flash / Studio Light">Flash / Studio Light</button>
-                  <button type="button" class="opt-btn" data-val="Night / Evening Light">Night / Evening Light</button>
-                  <button type="button" class="opt-btn" data-val="Sunny">Sunny</button>
-                  <button type="button" class="opt-btn" data-val="Overcast">Overcast</button>
-                  <button type="button" class="opt-btn" data-val="Sunset / Sunrise">Sunset / Sunrise</button>
-                </div>
-                <div class="category-add-row">
-                  <input type="text" class="inline-tag-input" id="addLightingInput"
-                    placeholder="+ Add custom lighting / environment..." data-group="lightingOptions"
-                    data-multi="true" />
-                  <button type="button" class="btn-add-inline" id="addLightingBtn">+ Add Tag</button>
-                </div>
-              </div>
-
-              <!-- Mood & Tone -->
-              <div class="tag-group">
-                <label>Mood & Tone (Multi-select)</label>
-                <div class="pill-options multi" id="moodOptions">
-                  <button type="button" class="opt-btn" data-val="Formal">Formal</button>
-                  <button type="button" class="opt-btn" data-val="Friendly">Friendly</button>
-                  <button type="button" class="opt-btn" data-val="Casual">Casual</button>
-                  <button type="button" class="opt-btn" data-val="Dignified">Dignified</button>
-                  <button type="button" class="opt-btn" data-val="Diplomatic">Diplomatic</button>
-                  <button type="button" class="opt-btn" data-val="Solemn">Solemn</button>
-                  <button type="button" class="opt-btn" data-val="Energetic">Energetic</button>
-                  <button type="button" class="opt-btn" data-val="Warm">Warm</button>
-                  <button type="button" class="opt-btn" data-val="Focused">Focused</button>
-                  <button type="button" class="opt-btn" data-val="Reassuring">Reassuring</button>
-                </div>
-                <div class="category-add-row">
-                  <input type="text" class="inline-tag-input" id="addMoodInput"
-                    placeholder="+ Add custom mood / tone..." data-group="moodOptions" data-multi="true" />
-                  <button type="button" class="btn-add-inline" id="addMoodBtn">+ Add Tag</button>
-                </div>
-              </div>
-
-              <!-- Emotions -->
-              <div class="tag-group">
-                <label>Displayed Emotions (Multi-select)</label>
-                <div class="pill-options multi" id="emotionOptions">
-                  <button type="button" class="opt-btn" data-val="Confident">Confident</button>
-                  <button type="button" class="opt-btn" data-val="Happy">Happy</button>
-                  <button type="button" class="opt-btn" data-val="Emotional">Emotional</button>
-                  <button type="button" class="opt-btn" data-val="Cheerful">Cheerful</button>
-                  <button type="button" class="opt-btn" data-val="Serious">Serious</button>
-                  <button type="button" class="opt-btn" data-val="Attentive">Attentive</button>
-                  <button type="button" class="opt-btn" data-val="Determined">Determined</button>
-                  <button type="button" class="opt-btn" data-val="Grateful">Grateful</button>
-                </div>
-                <div class="category-add-row">
-                  <input type="text" class="inline-tag-input" id="addEmotionInput"
-                    placeholder="+ Add custom displayed emotion..." data-group="emotionOptions" data-multi="true" />
-                  <button type="button" class="btn-add-inline" id="addEmotionBtn">+ Add Tag</button>
-                </div>
-              </div>
-
-              <!-- Custom Tags -->
-              <div class="tag-group full-width">
-                <label>Custom Freeform Tags</label>
-                <div class="custom-tags-box">
-                  <div class="tags-container" id="customTagsContainer"></div>
-                  <input type="text" id="customTagInput" placeholder="Type a custom tag and press Enter..." />
-                </div>
-              </div>
-
-              <!-- Summary -->
-              <div class="tag-group full-width">
-                <label>Summary / Log Comment</label>
-                <textarea id="summaryInput" rows="2"
-                  placeholder="Brief 1-2 sentence description of the photo content..."></textarea>
-              </div>
-
-              <!-- Save Action Bar -->
-              <div class="tag-group full-width tag-save-bar">
-                <button type="button" id="applyToBelowBtnBottom" class="btn btn-apply-below">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M11 4v12l-4-4l-1.4 1.4L12 20l6.4-6.6L17 12l-4 4V4h-2z"/></svg>
-                  <span>Copy Tags to All Photos Below</span>
-                </button>
-                <div class="save-bar-right">
-                  <button type="button" id="clearTagsBtnBottom" class="btn btn-danger-outline">
+            <!-- Right Column: Independently Scrollable Tagging Form + Sticky Save Bar -->
+            <div class="tagging-column">
+              <div class="tagging-panel-header">
+                <h3>Photo Taxonomy &amp; Tags</h3>
+                <div class="tagging-header-actions">
+                  <button type="button" id="applyToBelowBtn" class="btn-subtle-action"
+                    title="Copy current photo's tags to all photos below in the list">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M11 4v12l-4-4l-1.4 1.4L12 20l6.4-6.6L17 12l-4 4V4h-2z"/></svg>
+                    <span>Copy to Below</span>
+                  </button>
+                  <button type="button" id="clearTagsBtn" class="btn-subtle-danger" title="Remove all post-added tags for this photo">
                     <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-                    <span>Clear All Tags</span>
-                  </button>
-                  <button type="button" id="saveTagsBtnBottom" class="btn btn-success btn-large-save">
-                    <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3s3 1.34 3 3s-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
-                    <span>Save Photo Tags & Export XMP Sidecar</span>
+                    <span>Clear</span>
                   </button>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <!-- External Hard Drive Backup Studio Section -->
-          <div class="section-container backup-section">
-            <div class="section-title">
-              <h3>External Hard Drive Backup Studio</h3>
-              <span class="subtext"><span id="backupSelectedCounter">0</span> photo(s) marked for backup</span>
-            </div>
+              <div class="tagging-scroll-body">
+                <div class="tag-form-grid">
+                  <!-- Security Classification Level (Single Select) -->
+                  <div class="tag-group classification-group">
+                    <div class="tag-group-header">
+                      <label>Security Classification <span class="label-mode">Single</span></label>
+                      <button type="button" class="btn-toggle-custom" data-target="addClassificationRow">+ Custom</button>
+                    </div>
+                    <div class="pill-options single" id="classificationOptions">
+                      <button type="button" class="opt-btn btn-cls-ts" data-val="Top Secret (TS)">Top Secret (TS)</button>
+                      <button type="button" class="opt-btn btn-cls-secret" data-val="Secret">Secret</button>
+                      <button type="button" class="opt-btn btn-cls-confidential" data-val="Confidential">Confidential</button>
+                      <button type="button" class="opt-btn btn-cls-restricted" data-val="Restricted">Restricted</button>
+                      <button type="button" class="opt-btn btn-cls-controlled" data-val="Controlled">Controlled</button>
+                      <button type="button" class="opt-btn btn-cls-unclassified" data-val="Unclassified">Unclassified</button>
+                    </div>
+                    <div class="category-add-row hidden" id="addClassificationRow">
+                      <input type="text" class="inline-tag-input" id="addClassificationInput"
+                        placeholder="Add custom classification level..." data-group="classificationOptions" data-multi="false" />
+                      <button type="button" class="btn-add-inline" id="addClassificationBtn">Add</button>
+                    </div>
+                  </div>
 
-            <div class="backup-form-grid">
-              <div class="backup-field-row">
-                <div class="backup-field">
-                  <label>External Hard Drive Destination Path</label>
-                  <input type="text" id="backupDestinationInput"
-                    placeholder="Enter external path (e.g. E:\President_Archive or F:\SriLanka_Photos)" />
-                </div>
-                <div class="backup-field">
-                  <label>New Folder Name for Backup</label>
-                  <input type="text" id="backupFolderNameInput"
-                    placeholder="Enter new folder name (e.g. 2026-07-20_Kandy_Photo_Selection)" />
+                  <!-- Time of Day -->
+                  <div class="tag-group">
+                    <div class="tag-group-header">
+                      <label>Time of Day <span class="label-mode">Multi</span></label>
+                    </div>
+                    <div class="pill-options multi" id="timeOfDayOptions">
+                      <button type="button" class="opt-btn" data-val="Day-time">Day-time</button>
+                      <button type="button" class="opt-btn" data-val="Night-time">Night-time</button>
+                      <button type="button" class="opt-btn" data-val="Morning / Dawn">Morning / Dawn</button>
+                      <button type="button" class="opt-btn" data-val="Afternoon">Afternoon</button>
+                      <button type="button" class="opt-btn" data-val="Dusk / Evening">Dusk / Evening</button>
+                      <button type="button" class="opt-btn" data-val="Late Night">Late Night</button>
+                    </div>
+                  </div>
+
+                  <!-- Engagement Type -->
+                  <div class="tag-group">
+                    <div class="tag-group-header">
+                      <label>Engagement Type <span class="label-mode">Multi</span></label>
+                      <button type="button" class="btn-toggle-custom" data-target="addEngagementRow">+ Custom</button>
+                    </div>
+                    <div class="pill-options multi" id="engagementOptions">
+                      <button type="button" class="opt-btn" data-val="Address to the Nation">Address to the Nation</button>
+                      <button type="button" class="opt-btn" data-val="Public Engagement">Public Engagement</button>
+                      <button type="button" class="opt-btn" data-val="Children Engagement">Children Engagement</button>
+                      <button type="button" class="opt-btn" data-val="Military Engagement">Military Engagement</button>
+                      <button type="button" class="opt-btn" data-val="Ceremonial Engagement">Ceremonial Engagement</button>
+                      <button type="button" class="opt-btn" data-val="Bilateral Summit &amp; Foreign Delegation">Bilateral Summit &amp; Foreign Delegation</button>
+                      <button type="button" class="opt-btn" data-val="Diplomatic Credentials Ceremony">Diplomatic Credentials Ceremony</button>
+                      <button type="button" class="opt-btn" data-val="District Inspection Visit">District Inspection Visit</button>
+                      <button type="button" class="opt-btn" data-val="State Banquet &amp; Reception">State Banquet &amp; Reception</button>
+                      <button type="button" class="opt-btn" data-val="Press Briefing">Press Briefing</button>
+                      <button type="button" class="opt-btn" data-val="Religious / Cultural Ceremony">Religious / Cultural Ceremony</button>
+                      <button type="button" class="opt-btn" data-val="Airport Arrival / Departure">Airport Arrival / Departure</button>
+                    </div>
+                    <div class="category-add-row hidden" id="addEngagementRow">
+                      <input type="text" class="inline-tag-input" id="addEngagementInput"
+                        placeholder="Add custom engagement type..." data-group="engagementOptions" data-multi="true" />
+                      <button type="button" class="btn-add-inline" id="addEngagementBtn">Add</button>
+                    </div>
+                  </div>
+
+                  <!-- Shot Type & Composition -->
+                  <div class="tag-group">
+                    <div class="tag-group-header">
+                      <label>Shot Type &amp; Composition <span class="label-mode">Multi</span></label>
+                      <button type="button" class="btn-toggle-custom" data-target="addShotTypeRow">+ Custom</button>
+                    </div>
+                    <div class="pill-options multi" id="shotTypeOptions">
+                      <button type="button" class="opt-btn" data-val="Official Portrait">Official Portrait</button>
+                      <button type="button" class="opt-btn" data-val="Close-Up">Close-Up</button>
+                      <button type="button" class="opt-btn" data-val="Medium Shot">Medium Shot</button>
+                      <button type="button" class="opt-btn" data-val="Wide Angle">Wide Angle</button>
+                      <button type="button" class="opt-btn" data-val="Group Photo">Group Photo</button>
+                      <button type="button" class="opt-btn" data-val="Candid Shot">Candid Shot</button>
+                      <button type="button" class="opt-btn" data-val="Podium Speech">Podium Speech</button>
+                      <button type="button" class="opt-btn" data-val="Handshake Photo">Handshake Photo</button>
+                      <button type="button" class="opt-btn" data-val="Ceremonial Action">Ceremonial Action</button>
+                    </div>
+                    <div class="category-add-row hidden" id="addShotTypeRow">
+                      <input type="text" class="inline-tag-input" id="addShotTypeInput"
+                        placeholder="Add custom shot type..." data-group="shotTypeOptions" data-multi="true" />
+                      <button type="button" class="btn-add-inline" id="addShotTypeBtn">Add</button>
+                    </div>
+                  </div>
+
+                  <!-- Movement & Action / Pose -->
+                  <div class="tag-group">
+                    <div class="tag-group-header">
+                      <label>Movement, Pose &amp; Action <span class="label-mode">Multi</span></label>
+                      <button type="button" class="btn-toggle-custom" data-target="addMovementRow">+ Custom</button>
+                    </div>
+                    <div class="pill-options multi" id="movementOptions">
+                      <button type="button" class="opt-btn" data-val="Straight Walk/Entry">Straight Walk/Entry</button>
+                      <button type="button" class="opt-btn" data-val="Standing at podium">Standing at podium</button>
+                      <button type="button" class="opt-btn" data-val="Walking with delegation">Walking with delegation</button>
+                      <button type="button" class="opt-btn" data-val="Seated with delegation">Seated with delegation</button>
+                      <button type="button" class="opt-btn" data-val="Religious/Cultural offerings">Religious/Cultural offerings</button>
+                      <button type="button" class="opt-btn" data-val="Handshaking foreign dignitary">Handshaking foreign dignitary</button>
+                      <button type="button" class="opt-btn" data-val="Saluting / Receiving Guard of Honour">Saluting / Receiving Guard of Honour</button>
+                      <button type="button" class="opt-btn" data-val="Gesturing dynamically">Gesturing dynamically</button>
+                      <button type="button" class="opt-btn" data-val="Waving to public">Waving to public</button>
+                      <button type="button" class="opt-btn" data-val="Seated at conference table">Seated at conference table</button>
+                    </div>
+                    <div class="category-add-row hidden" id="addMovementRow">
+                      <input type="text" class="inline-tag-input" id="addMovementInput"
+                        placeholder="Add custom movement / action..." data-group="movementOptions" data-multi="true" />
+                      <button type="button" class="btn-add-inline" id="addMovementBtn">Add</button>
+                    </div>
+                  </div>
+
+                  <!-- Environment & Lighting -->
+                  <div class="tag-group">
+                    <div class="tag-group-header">
+                      <label>Environment &amp; Lighting <span class="label-mode">Multi</span></label>
+                      <button type="button" class="btn-toggle-custom" data-target="addLightingRow">+ Custom</button>
+                    </div>
+                    <div class="pill-options multi" id="lightingOptions">
+                      <button type="button" class="opt-btn" data-val="Indoor Lighting">Indoor Lighting</button>
+                      <button type="button" class="opt-btn" data-val="Outdoor Daylight">Outdoor Daylight</button>
+                      <button type="button" class="opt-btn" data-val="Natural Light">Natural Light</button>
+                      <button type="button" class="opt-btn" data-val="Flash / Studio Light">Flash / Studio Light</button>
+                      <button type="button" class="opt-btn" data-val="Night / Evening Light">Night / Evening Light</button>
+                      <button type="button" class="opt-btn" data-val="Sunny">Sunny</button>
+                      <button type="button" class="opt-btn" data-val="Overcast">Overcast</button>
+                      <button type="button" class="opt-btn" data-val="Sunset / Sunrise">Sunset / Sunrise</button>
+                    </div>
+                    <div class="category-add-row hidden" id="addLightingRow">
+                      <input type="text" class="inline-tag-input" id="addLightingInput"
+                        placeholder="Add custom lighting..." data-group="lightingOptions" data-multi="true" />
+                      <button type="button" class="btn-add-inline" id="addLightingBtn">Add</button>
+                    </div>
+                  </div>
+
+                  <!-- Mood & Tone -->
+                  <div class="tag-group">
+                    <div class="tag-group-header">
+                      <label>Mood &amp; Tone <span class="label-mode">Multi</span></label>
+                      <button type="button" class="btn-toggle-custom" data-target="addMoodRow">+ Custom</button>
+                    </div>
+                    <div class="pill-options multi" id="moodOptions">
+                      <button type="button" class="opt-btn" data-val="Formal">Formal</button>
+                      <button type="button" class="opt-btn" data-val="Friendly">Friendly</button>
+                      <button type="button" class="opt-btn" data-val="Casual">Casual</button>
+                      <button type="button" class="opt-btn" data-val="Dignified">Dignified</button>
+                      <button type="button" class="opt-btn" data-val="Diplomatic">Diplomatic</button>
+                      <button type="button" class="opt-btn" data-val="Solemn">Solemn</button>
+                      <button type="button" class="opt-btn" data-val="Energetic">Energetic</button>
+                      <button type="button" class="opt-btn" data-val="Warm">Warm</button>
+                      <button type="button" class="opt-btn" data-val="Focused">Focused</button>
+                      <button type="button" class="opt-btn" data-val="Reassuring">Reassuring</button>
+                    </div>
+                    <div class="category-add-row hidden" id="addMoodRow">
+                      <input type="text" class="inline-tag-input" id="addMoodInput"
+                        placeholder="Add custom mood / tone..." data-group="moodOptions" data-multi="true" />
+                      <button type="button" class="btn-add-inline" id="addMoodBtn">Add</button>
+                    </div>
+                  </div>
+
+                  <!-- Emotions -->
+                  <div class="tag-group">
+                    <div class="tag-group-header">
+                      <label>Displayed Emotions <span class="label-mode">Multi</span></label>
+                      <button type="button" class="btn-toggle-custom" data-target="addEmotionRow">+ Custom</button>
+                    </div>
+                    <div class="pill-options multi" id="emotionOptions">
+                      <button type="button" class="opt-btn" data-val="Confident">Confident</button>
+                      <button type="button" class="opt-btn" data-val="Happy">Happy</button>
+                      <button type="button" class="opt-btn" data-val="Emotional">Emotional</button>
+                      <button type="button" class="opt-btn" data-val="Cheerful">Cheerful</button>
+                      <button type="button" class="opt-btn" data-val="Serious">Serious</button>
+                      <button type="button" class="opt-btn" data-val="Attentive">Attentive</button>
+                      <button type="button" class="opt-btn" data-val="Determined">Determined</button>
+                      <button type="button" class="opt-btn" data-val="Grateful">Grateful</button>
+                    </div>
+                    <div class="category-add-row hidden" id="addEmotionRow">
+                      <input type="text" class="inline-tag-input" id="addEmotionInput"
+                        placeholder="Add custom emotion..." data-group="emotionOptions" data-multi="true" />
+                      <button type="button" class="btn-add-inline" id="addEmotionBtn">Add</button>
+                    </div>
+                  </div>
+
+                  <!-- Custom Tags -->
+                  <div class="tag-group">
+                    <label for="customTagInput">Custom Freeform Tags</label>
+                    <div class="custom-tags-box">
+                      <div class="tags-container" id="customTagsContainer"></div>
+                      <input type="text" id="customTagInput" placeholder="Type a custom tag and press Enter..." />
+                    </div>
+                  </div>
+
+                  <!-- Summary -->
+                  <div class="tag-group">
+                    <label for="summaryInput">Summary / Log Comment</label>
+                    <textarea id="summaryInput" rows="3"
+                      placeholder="Brief 1-2 sentence description of what is taking place in the photo..."></textarea>
+                  </div>
                 </div>
               </div>
 
-              <div class="backup-options-row">
-                <label class="checkbox-label"><input type="checkbox" id="backupIncludeXmp" checked /> Copy / Generate
-                  XMP sidecars for Lightroom &amp; Photoshop</label>
-                <label class="checkbox-label"><input type="checkbox" id="backupIncludeMeta" checked /> Generate
-                  metadata.json &amp; tags.csv in backup folder</label>
-                <label class="checkbox-label highlight-lr-label"><input type="checkbox" id="backupImportLightroom"
-                    checked /> Open Adobe Lightroom Classic after backup</label>
-              </div>
-
-              <!-- Lightroom Options (shown when Lightroom checkbox is checked) -->
-              <div class="backup-field-row lr-custom-path-row" id="lrOptionsRow">
-                <div class="backup-field">
-                  <label>Adobe Lightroom Executable Path (Auto-detected if empty)</label>
-                  <input type="text" id="backupLightroomExeInput"
-                    placeholder="e.g. C:\Program Files\Adobe\Adobe Lightroom Classic\Lightroom.exe" />
+              <!-- Sticky Auto-Save Status Footer -->
+              <div class="tagging-sticky-footer">
+                <div class="unsaved-indicator saved" id="unsavedIndicator">
+                  <span class="status-dot"></span>
+                  <span id="unsavedIndicatorText">Auto-saved</span>
                 </div>
-                <div class="backup-field">
-                  <label>
-                    Lightroom Auto-Import Watched Folder
-                    <span class="field-hint">(Optional — set once in Lightroom: File &gt; Auto Import &gt; Auto Import Settings)</span>
-                  </label>
-                  <input type="text" id="backupLightroomWatchedFolder"
-                    placeholder="e.g. C:\LightroomAutoImport  (leave empty to skip auto-import)" />
-                </div>
+                <span class="autosave-subhint">Changes save automatically &amp; embed on Backup</span>
               </div>
-
-              <div class="backup-action-row">
-                <button type="button" id="startBackupBtn" class="btn btn-primary btn-backup">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3s3 1.34 3 3s-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
-                  <span>Backup Marked Photos &amp; XMP Sidecars</span>
-                </button>
-              </div>
-
-              <div class="backup-status-banner hidden" id="backupStatusBanner"></div>
             </div>
           </div>
         </div>
@@ -507,13 +509,167 @@
     </main>
   </div>
 
+  <!-- External Hard Drive Backup Studio Modal -->
+  <div class="modal hidden" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="backupModalTitle">External Hard Drive Backup Studio</h3>
+          <p class="modal-subtext"><span id="backupSelectedCounter">0</span> photo(s) marked for backup</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="backupModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="backup-form-grid">
+          <div class="backup-field-row">
+            <div class="backup-field">
+              <label for="backupDestinationInput">External Hard Drive Destination Path</label>
+              <div class="input-with-browse">
+                <input type="text" id="backupDestinationInput"
+                  placeholder="e.g. E:\President_Archive or F:\SriLanka_Photos" />
+                <button type="button" id="browseBackupDestBtn" class="btn btn-secondary btn-compact">Browse</button>
+              </div>
+            </div>
+            <div class="backup-field">
+              <label for="backupFolderNameInput">New Folder Name for Backup</label>
+              <input type="text" id="backupFolderNameInput"
+                placeholder="e.g. 2026-07-20_Kandy_Photo_Selection" />
+            </div>
+          </div>
+
+          <div class="backup-options-stack">
+            <label class="checkbox-label highlight-embed-label">
+              <input type="checkbox" id="backupEmbedMetadata" checked />
+              <span>Embed tags directly into backed-up photos (EXIF / XMP — originals stay untouched)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="backupIncludeXmp" checked />
+              <span>Copy / Generate XMP sidecars for Lightroom &amp; Photoshop</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="backupIncludeMeta" checked />
+              <span>Generate metadata.json &amp; tags.csv in backup folder</span>
+            </label>
+            <label class="checkbox-label highlight-lr-label">
+              <input type="checkbox" id="backupImportLightroom" checked />
+              <span>Open Adobe Lightroom Classic after backup</span>
+            </label>
+          </div>
+
+          <div class="backup-field-row lr-custom-path-row" id="lrOptionsRow">
+            <div class="backup-field">
+              <label for="backupLightroomExeInput">Adobe Lightroom Executable (Auto-detected if empty)</label>
+              <input type="text" id="backupLightroomExeInput"
+                placeholder="C:\Program Files\Adobe\Adobe Lightroom Classic\Lightroom.exe" />
+            </div>
+            <div class="backup-field">
+              <label for="backupLightroomWatchedFolder">Lightroom Auto-Import Watched Folder (Optional)</label>
+              <div class="input-with-browse">
+                <input type="text" id="backupLightroomWatchedFolder"
+                  placeholder="e.g. C:\LightroomAutoImport" />
+                <button type="button" id="browseLrWatchedBtn" class="btn btn-secondary btn-compact">Browse</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="backup-status-banner hidden" id="backupStatusBanner"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="backupModal">Close</button>
+        <button type="button" id="startBackupBtn" class="btn btn-backup">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3s3 1.34 3 3s-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+          <span>Backup Marked Photos</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <h3 id="settingsModalTitle">Studio Settings</h3>
+          <p class="modal-subtext">Saved automatically in your browser for future sessions</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="settingsModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-stack">
+          <div class="backup-field">
+            <label for="geminiApiKeyInput">Google Gemini API Key (for AI Vision Tagging)</label>
+            <input type="password" id="geminiApiKeyInput" placeholder="AIza... (optional — falls back to smart heuristics)" />
+            <span class="field-hint">Stored locally in this browser only; never committed to files.</span>
+          </div>
+          <div class="backup-field">
+            <label for="settingsDefaultDest">Default Backup Destination Path</label>
+            <input type="text" id="settingsDefaultDest" placeholder="e.g. E:\President_Archive" />
+          </div>
+          <div class="backup-field">
+            <label for="settingsDefaultLrWatched">Default Lightroom Watched Folder</label>
+            <input type="text" id="settingsDefaultLrWatched" placeholder="e.g. C:\LightroomAutoImport" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal hidden" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="shortcutsModalTitle">Keyboard Shortcuts</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="shortcutsModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcuts-list">
+          <div class="shortcut-row"><span>Next Photo</span><span><kbd>→</kbd> / <kbd>↓</kbd> / <kbd>J</kbd></span></div>
+          <div class="shortcut-row"><span>Previous Photo</span><span><kbd>←</kbd> / <kbd>↑</kbd> / <kbd>K</kbd></span></div>
+          <div class="shortcut-row"><span>Save Now (Auto-save is always on)</span><span><kbd>S</kbd></span></div>
+          <div class="shortcut-row"><span>Toggle Mark for Backup</span><span><kbd>B</kbd></span></div>
+          <div class="shortcut-row"><span>Run AI Tag Suggestions</span><span><kbd>A</kbd></span></div>
+          <div class="shortcut-row"><span>Rotate Photo 90°</span><span><kbd>R</kbd></span></div>
+          <div class="shortcut-row"><span>Open Fullscreen Lightbox</span><span><kbd>F</kbd></span></div>
+          <div class="shortcut-row"><span>Close Any Modal / Lightbox</span><span><kbd>Esc</kbd></span></div>
+          <div class="shortcut-row"><span>Show Shortcuts</span><span><kbd>?</kbd></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Confirmation Modal -->
+  <div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="modal-close-btn" id="confirmCancelX" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" class="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Image Lightbox Modal -->
-  <div class="modal hidden" id="lightboxModal">
+  <div class="modal hidden" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Fullscreen Photo Lightbox">
     <div class="modal-content">
-      <span class="modal-close" id="lightboxClose">&times;</span>
+      <button type="button" class="modal-close" id="lightboxClose" aria-label="Close Lightbox">&times;</button>
       <img id="lightboxImg" src="" alt="Enlarged photo" />
     </div>
   </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"

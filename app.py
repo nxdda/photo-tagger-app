@@ -8,10 +8,13 @@ import shutil
 import hashlib
 import random
 import re
+import struct
+import tempfile
 from datetime import datetime
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape as xml_escape
 from pathlib import Path
-from typing import List, Optional, Dict, Any, Union
+from typing import List, Optional, Dict, Any, Union, Tuple
 
 from fastapi import FastAPI, HTTPException, Request, Query, Body
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
@@ -20,6 +23,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ConfigDict
 import cv2
 from PIL import Image, ExifTags, ImageOps
+
+# Optional piexif import for lossless pure-Python EXIF embedding
+try:
+    import piexif
+    HAS_PIEXIF = True
+except ImportError:
+    HAS_PIEXIF = False
 
 # Optional Gemini AI import
 try:
@@ -132,6 +142,7 @@ class BackupRequest(BaseModel):
     event_name: Optional[str] = ""
     include_xmp: bool = True
     include_meta_files: bool = True
+    embed_metadata: bool = True
     import_to_lightroom: bool = False
     lightroom_exe_path: Optional[str] = None
     lightroom_watched_folder: Optional[str] = None  # Lightroom Auto-Import watched folder
@@ -609,42 +620,43 @@ def generate_xmp_sidecar_content(data: SaveTagsRequest, exif_info: Optional[Dict
     for c in custom_tags:
         all_tags.append(c)
 
-    tags_rdf = "\n        ".join([f"<rdf:li>{t}</rdf:li>" for t in all_tags])
+    tags_rdf = "\n        ".join([f"<rdf:li>{xml_escape(str(t))}</rdf:li>" for t in all_tags])
     
     hierarchical_tags = []
     for cls in classifications:
-        hierarchical_tags.append(f"<rdf:li>Classification|{cls}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Classification|{xml_escape(str(cls))}</rdf:li>")
     if data.event_date:
-        hierarchical_tags.append(f"<rdf:li>Date|{data.event_date}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Date|{xml_escape(str(data.event_date))}</rdf:li>")
     for tod in tods:
-        hierarchical_tags.append(f"<rdf:li>TimeOfDay|{tod}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>TimeOfDay|{xml_escape(str(tod))}</rdf:li>")
     for eng in engagements:
-        hierarchical_tags.append(f"<rdf:li>Engagement|{eng}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Engagement|{xml_escape(str(eng))}</rdf:li>")
     for s in shots:
-        hierarchical_tags.append(f"<rdf:li>ShotType|{s}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>ShotType|{xml_escape(str(s))}</rdf:li>")
     for m in movements:
-        hierarchical_tags.append(f"<rdf:li>Movement|{m}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Movement|{xml_escape(str(m))}</rdf:li>")
     for l in lighting:
-        hierarchical_tags.append(f"<rdf:li>Lighting|{l}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Lighting|{xml_escape(str(l))}</rdf:li>")
     for md in moods:
-        hierarchical_tags.append(f"<rdf:li>Mood|{md}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Mood|{xml_escape(str(md))}</rdf:li>")
     for e in emotions:
-        hierarchical_tags.append(f"<rdf:li>Emotion|{e}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Emotion|{xml_escape(str(e))}</rdf:li>")
     if data.location:
-        hierarchical_tags.append(f"<rdf:li>Location|{data.location}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Location|{xml_escape(str(data.location))}</rdf:li>")
     if data.photographer_name:
-        hierarchical_tags.append(f"<rdf:li>Photographer|{data.photographer_name}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Photographer|{xml_escape(str(data.photographer_name))}</rdf:li>")
     if data.event_name:
-        hierarchical_tags.append(f"<rdf:li>Event|{data.event_name}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Event|{xml_escape(str(data.event_name))}</rdf:li>")
     for c in custom_tags:
-        hierarchical_tags.append(f"<rdf:li>Custom|{c}</rdf:li>")
+        hierarchical_tags.append(f"<rdf:li>Custom|{xml_escape(str(c))}</rdf:li>")
 
     hierarchical_rdf = "\n        ".join(hierarchical_tags)
-    create_date_xml = f"<xmp:CreateDate>{data.event_date}</xmp:CreateDate>\n   <photoshop:DateCreated>{data.event_date}</photoshop:DateCreated>" if data.event_date else ""
-    summary_txt = data.summary or ""
-    location_txt = data.location or ""
-    photographer_txt = data.photographer_name or ""
-    event_txt = data.event_name or ""
+    event_date_xml = xml_escape(str(data.event_date)) if data.event_date else ""
+    create_date_xml = f"<xmp:CreateDate>{event_date_xml}</xmp:CreateDate>\n   <photoshop:DateCreated>{event_date_xml}</photoshop:DateCreated>" if event_date_xml else ""
+    summary_txt = xml_escape(str(data.summary or ""))
+    location_txt = xml_escape(str(data.location or ""))
+    photographer_txt = xml_escape(str(data.photographer_name or ""))
+    event_txt = xml_escape(str(data.event_name or ""))
 
     xmp_template = f"""<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
@@ -654,6 +666,11 @@ def generate_xmp_sidecar_content(data: SaveTagsRequest, exif_info: Optional[Dict
     xmlns:xmp="http://ns.adobe.com/xap/1.0/"
     xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
     xmlns:lr="http://ns.adobe.com/lightroom/1.0/">
+   <dc:title>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{event_txt}</rdf:li>
+    </rdf:Alt>
+   </dc:title>
    <dc:creator>
     <rdf:Seq>
      <rdf:li>{photographer_txt}</rdf:li>
@@ -683,6 +700,419 @@ def generate_xmp_sidecar_content(data: SaveTagsRequest, exif_info: Optional[Dict
 </x:xmpmeta>
 <?xpacket end="w"?>"""
     return xmp_template
+
+
+# ── Hybrid Metadata Embedding (ExifTool -> Pure-Python piexif + JPEG XMP) ─────
+
+EXIFTOOL_WRITABLE_EXTS = {
+    ".jpg", ".jpeg", ".tif", ".tiff", ".png", ".webp",
+    ".heic", ".dng", ".cr2", ".cr3", ".nef", ".arw"
+}
+PIEXIF_JPEG_EXTS = {".jpg", ".jpeg"}
+
+
+def find_exiftool_exe() -> Optional[str]:
+    """Locate ExifTool executable on PATH, in project folder, or common Windows paths."""
+    in_path = shutil.which("exiftool") or shutil.which("exiftool.exe")
+    if in_path:
+        return in_path
+
+    candidates = [
+        BASE_DIR / "exiftool.exe",
+        BASE_DIR / "exiftool(-k).exe",
+        BASE_DIR / "bin" / "exiftool.exe",
+        Path(r"C:\Program Files\ExifTool\exiftool.exe"),
+        Path(r"C:\exiftool\exiftool.exe"),
+        Path(r"C:\Windows\exiftool.exe"),
+    ]
+    for p in candidates:
+        if p.exists():
+            return str(p)
+    return None
+
+
+def _collect_metadata_tags(meta: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+    """Collect flat and hierarchical tag lists from a photo metadata dict."""
+    def to_list(val):
+        if isinstance(val, list):
+            return [str(x).strip() for x in val if str(x).strip()]
+        if isinstance(val, str) and val.strip():
+            return [val.strip()]
+        return []
+
+    all_tags: List[str] = []
+    hier_tags: List[str] = []
+
+    field_prefixes = [
+        ("classification_level", "Classification"),
+        ("time_of_day", "TimeOfDay"),
+        ("engagement_type", "Engagement"),
+        ("shot_type", "ShotType"),
+        ("movement_action", "Movement"),
+        ("environment_lighting", "Lighting"),
+        ("mood", "Mood"),
+        ("emotions", "Emotion"),
+    ]
+
+    for key, prefix in field_prefixes:
+        for val in to_list(meta.get(key)):
+            all_tags.append(f"{prefix}:{val}")
+            hier_tags.append(f"{prefix}|{val}")
+
+    scalar_prefixes = [
+        ("event_date", "Date"),
+        ("location", "Location"),
+        ("photographer_name", "Photographer"),
+        ("event_name", "Event"),
+    ]
+    for key, prefix in scalar_prefixes:
+        val = str(meta.get(key) or "").strip()
+        if val:
+            all_tags.append(f"{prefix}:{val}")
+            hier_tags.append(f"{prefix}|{val}")
+
+    for c in to_list(meta.get("custom_tags")):
+        all_tags.append(c)
+        hier_tags.append(f"Custom|{c}")
+
+    return all_tags, hier_tags
+
+
+def _deg_to_dms_rational(deg: float) -> Tuple[Tuple[int, int], Tuple[int, int], Tuple[int, int]]:
+    """Convert decimal degrees to EXIF GPS rational (deg, min, sec) tuples."""
+    abs_deg = abs(float(deg))
+    d = int(abs_deg)
+    m_float = (abs_deg - d) * 60.0
+    m = int(m_float)
+    s = int(round((m_float - m) * 60.0 * 10000))
+    return ((d, 1), (m, 1), (s, 10000))
+
+
+def _inject_xmp_into_jpeg(jpeg_path: Path, xmp_xml: str) -> bool:
+    """
+    Losslessly insert or replace an XMP APP1 segment in a JPEG file without re-encoding pixels.
+    """
+    XMP_HEADER = b"http://ns.adobe.com/xap/1.0/\x00"
+    xmp_payload = XMP_HEADER + xmp_xml.encode("utf-8")
+    if len(xmp_payload) + 2 > 0xFFFF:
+        print(f"XMP payload too large for JPEG APP1 ({len(xmp_payload)} bytes), skipping XMP embed.")
+        return False
+
+    data = jpeg_path.read_bytes()
+    if len(data) < 4 or data[:2] != b"\xff\xd8":
+        return False
+
+    # Walk JPEG segments up to SOS (0xFFDA) and strip any existing XMP APP1 segment
+    out = bytearray(b"\xff\xd8")
+    new_xmp_segment = b"\xff\xe1" + struct.pack(">H", len(xmp_payload) + 2) + xmp_payload
+    xmp_inserted = False
+
+    pos = 2
+    n = len(data)
+    while pos < n:
+        if data[pos] != 0xFF:
+            # Unexpected data; append remainder safely
+            if not xmp_inserted:
+                out.extend(new_xmp_segment)
+                xmp_inserted = True
+            out.extend(data[pos:])
+            break
+
+        # Skip fill 0xFF bytes
+        marker_start = pos
+        while pos < n and data[pos] == 0xFF:
+            pos += 1
+        if pos >= n:
+            out.extend(data[marker_start:])
+            break
+
+        marker = data[pos]
+        pos += 1
+
+        # SOS (0xDA) or EOI (0xD9): insert XMP before image scan data and copy the rest verbatim
+        if marker in (0xDA, 0xD9):
+            if not xmp_inserted:
+                out.extend(new_xmp_segment)
+                xmp_inserted = True
+            out.extend(data[marker_start:])
+            break
+
+        # Standalone markers without length (RST0-RST7, TEM)
+        if 0xD0 <= marker <= 0xD7 or marker == 0x01:
+            out.extend(data[marker_start:pos])
+            continue
+
+        if pos + 2 > n:
+            out.extend(data[marker_start:])
+            break
+
+        seg_len = struct.unpack(">H", data[pos:pos + 2])[0]
+        seg_end = pos + seg_len
+        if seg_len < 2 or seg_end > n:
+            out.extend(data[marker_start:])
+            break
+
+        seg_body = data[pos + 2:seg_end]
+
+        # Skip existing XMP APP1 segment so we replace it cleanly
+        if marker == 0xE1 and seg_body.startswith(XMP_HEADER):
+            pos = seg_end
+            continue
+
+        # Keep existing segment (e.g., JFIF APP0, EXIF APP1, ICC, etc.)
+        out.extend(data[marker_start:seg_end])
+
+        # Insert XMP right after EXIF APP1 or APP0 for best compatibility
+        if not xmp_inserted and marker in (0xE0, 0xE1):
+            out.extend(new_xmp_segment)
+            xmp_inserted = True
+
+        pos = seg_end
+
+    if not xmp_inserted:
+        out.extend(new_xmp_segment)
+
+    jpeg_path.write_bytes(bytes(out))
+    return True
+
+
+def _embed_with_exiftool(
+    dest_path: Path,
+    meta: Dict[str, Any],
+    all_tags: List[str],
+    hier_tags: List[str],
+    exiftool_exe: str,
+) -> Tuple[bool, str]:
+    """Embed EXIF (Windows XP*), IPTC, and XMP metadata directly into dest_path via ExifTool."""
+    args: List[str] = [
+        "-overwrite_original",
+        "-charset", "utf8",
+        "-charset", "iptc=utf8",
+    ]
+
+    title = str(meta.get("event_name") or "").strip()
+    subject = str(meta.get("location") or title).strip()
+    summary = str(meta.get("summary") or "").strip()
+    author = str(meta.get("photographer_name") or "").strip()
+    event_date = str(meta.get("event_date") or "").strip()
+
+    if title:
+        args.append(f"-XPTitle={title}")
+        args.append(f"-XMP-dc:Title={title}")
+    if subject:
+        args.append(f"-XPSubject={subject}")
+        args.append(f"-XMP-photoshop:Headline={subject}")
+    if summary:
+        args.append(f"-XPComment={summary}")
+        args.append(f"-EXIF:ImageDescription={summary}")
+        args.append(f"-XMP-dc:Description={summary}")
+    if author:
+        args.append(f"-XPAuthor={author}")
+        args.append(f"-EXIF:Artist={author}")
+        args.append(f"-XMP-dc:Creator={author}")
+    if event_date:
+        args.append(f"-XMP-xmp:CreateDate={event_date}")
+        args.append(f"-XMP-photoshop:DateCreated={event_date}")
+
+    if all_tags:
+        args.append(f"-XPKeywords={';'.join(all_tags)}")
+        args.append("-IPTC:Keywords=")
+        args.append("-XMP-dc:Subject=")
+        for t in all_tags:
+            args.append(f"-IPTC:Keywords={t}")
+            args.append(f"-XMP-dc:Subject={t}")
+
+    if hier_tags:
+        args.append("-XMP-lr:HierarchicalSubject=")
+        for ht in hier_tags:
+            args.append(f"-XMP-lr:HierarchicalSubject={ht}")
+
+    coords = meta.get("location_coords")
+    if isinstance(coords, dict) and coords.get("lat") is not None and coords.get("lng") is not None:
+        try:
+            lat = float(coords["lat"])
+            lng = float(coords["lng"])
+            args.append(f"-GPSLatitude={abs(lat)}")
+            args.append(f"-GPSLatitudeRef={'N' if lat >= 0 else 'S'}")
+            args.append(f"-GPSLongitude={abs(lng)}")
+            args.append(f"-GPSLongitudeRef={'E' if lng >= 0 else 'W'}")
+        except Exception:
+            pass
+
+    if len(args) <= 5:
+        return False, "no-metadata"
+
+    tmp_argfile = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".args", delete=False) as tf:
+            tmp_argfile = tf.name
+            for a in args:
+                tf.write(a + "\n")
+
+        proc = subprocess.run(
+            [exiftool_exe, "-@", tmp_argfile, str(dest_path)],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if proc.returncode == 0:
+            return True, "exiftool"
+        print(f"ExifTool warning for {dest_path.name}: {proc.stderr.strip()}")
+        return False, "exiftool-failed"
+    except Exception as e:
+        print(f"ExifTool execution error for {dest_path.name}: {e}")
+        return False, "exiftool-error"
+    finally:
+        if tmp_argfile and os.path.exists(tmp_argfile):
+            try:
+                os.remove(tmp_argfile)
+            except Exception:
+                pass
+
+
+def _embed_with_piexif_and_xmp(
+    dest_path: Path,
+    meta: Dict[str, Any],
+    all_tags: List[str],
+    xmp_xml: str,
+) -> Tuple[bool, str]:
+    """
+    Pure-Python lossless fallback for JPEG files:
+    1. Writes Windows XP* EXIF tags + standard EXIF + GPS via piexif.insert (no re-encoding).
+    2. Injects the XMP XML packet directly into a JPEG APP1 segment.
+    """
+    ext = dest_path.suffix.lower()
+    if ext not in PIEXIF_JPEG_EXTS:
+        return False, f"unsupported-without-exiftool({ext})"
+
+    exif_written = False
+    xmp_written = False
+
+    if HAS_PIEXIF:
+        try:
+            try:
+                exif_dict = piexif.load(str(dest_path))
+            except Exception:
+                exif_dict = {"0th": {}, "Exif": {}, "GPS": {}, "1st": {}, "thumbnail": None}
+
+            zeroth = exif_dict.setdefault("0th", {})
+            exif_ifd = exif_dict.setdefault("Exif", {})
+            gps_ifd = exif_dict.setdefault("GPS", {})
+
+            def to_xp_bytes(text: str) -> bytes:
+                return (text + "\x00").encode("utf-16le")
+
+            title = str(meta.get("event_name") or "").strip()
+            subject = str(meta.get("location") or title).strip()
+            summary = str(meta.get("summary") or "").strip()
+            author = str(meta.get("photographer_name") or "").strip()
+            event_date = str(meta.get("event_date") or "").strip()
+
+            if title:
+                zeroth[piexif.ImageIFD.XPTitle] = to_xp_bytes(title)
+            if subject:
+                zeroth[piexif.ImageIFD.XPSubject] = to_xp_bytes(subject)
+            if all_tags:
+                zeroth[piexif.ImageIFD.XPKeywords] = to_xp_bytes(";".join(all_tags))
+            if summary:
+                zeroth[piexif.ImageIFD.XPComment] = to_xp_bytes(summary)
+                zeroth[piexif.ImageIFD.ImageDescription] = summary.encode("utf-8", errors="ignore")
+            if author:
+                zeroth[piexif.ImageIFD.XPAuthor] = to_xp_bytes(author)
+                zeroth[piexif.ImageIFD.Artist] = author.encode("utf-8", errors="ignore")
+
+            # Set DateTimeOriginal only if not already present in the photo's camera EXIF
+            if event_date and piexif.ExifIFD.DateTimeOriginal not in exif_ifd:
+                clean_d = event_date.replace("-", ":").split(" ")[0].strip()
+                if len(clean_d) == 10 and clean_d.count(":") == 2:
+                    exif_ifd[piexif.ExifIFD.DateTimeOriginal] = f"{clean_d} 00:00:00".encode("ascii", errors="ignore")
+
+            coords = meta.get("location_coords")
+            if isinstance(coords, dict) and coords.get("lat") is not None and coords.get("lng") is not None:
+                try:
+                    lat = float(coords["lat"])
+                    lng = float(coords["lng"])
+                    gps_ifd[piexif.GPSIFD.GPSLatitudeRef] = b"N" if lat >= 0 else b"S"
+                    gps_ifd[piexif.GPSIFD.GPSLatitude] = _deg_to_dms_rational(lat)
+                    gps_ifd[piexif.GPSIFD.GPSLongitudeRef] = b"E" if lng >= 0 else b"W"
+                    gps_ifd[piexif.GPSIFD.GPSLongitude] = _deg_to_dms_rational(lng)
+                except Exception:
+                    pass
+
+            # Sanitize known problematic camera tags (e.g. SceneType int -> bytes) before dump
+            if 41729 in exif_ifd and isinstance(exif_ifd[41729], int):
+                exif_ifd[41729] = bytes([exif_ifd[41729]])
+
+            try:
+                exif_bytes = piexif.dump(exif_dict)
+            except Exception:
+                # Fallback: dump with only our clean 0th + GPS tags if an exotic MakerNote broke piexif
+                clean_dict = {
+                    "0th": {k: v for k, v in zeroth.items() if k in (
+                        piexif.ImageIFD.XPTitle, piexif.ImageIFD.XPSubject,
+                        piexif.ImageIFD.XPKeywords, piexif.ImageIFD.XPComment,
+                        piexif.ImageIFD.XPAuthor, piexif.ImageIFD.ImageDescription,
+                        piexif.ImageIFD.Artist, piexif.ImageIFD.Make,
+                        piexif.ImageIFD.Model, piexif.ImageIFD.Orientation,
+                    )},
+                    "Exif": {},
+                    "GPS": gps_ifd,
+                    "1st": {},
+                    "thumbnail": None,
+                }
+                exif_bytes = piexif.dump(clean_dict)
+
+            piexif.insert(exif_bytes, str(dest_path))
+            exif_written = True
+        except Exception as e:
+            print(f"piexif embed warning for {dest_path.name}: {e}")
+
+    if xmp_xml:
+        try:
+            xmp_written = _inject_xmp_into_jpeg(dest_path, xmp_xml)
+        except Exception as e:
+            print(f"JPEG XMP embed warning for {dest_path.name}: {e}")
+
+    if exif_written and xmp_written:
+        return True, "piexif+xmp"
+    if exif_written:
+        return True, "piexif"
+    if xmp_written:
+        return True, "xmp-app1"
+    return False, "embed-failed"
+
+
+def embed_metadata_into_photo(
+    dest_path: Path,
+    meta: Dict[str, Any],
+    xmp_xml: str = "",
+) -> Tuple[bool, str]:
+    """
+    Hybrid metadata embedder for backed-up photo files:
+    1. Uses ExifTool if available on the system (supports JPEG, TIFF, PNG, WebP, HEIC, DNG, RAW).
+    2. Falls back to pure-Python lossless piexif (Windows XP* EXIF + GPS) + JPEG XMP APP1 injection.
+    """
+    ext = dest_path.suffix.lower()
+    all_tags, hier_tags = _collect_metadata_tags(meta)
+
+    has_any_data = bool(
+        all_tags
+        or str(meta.get("summary") or "").strip()
+        or str(meta.get("event_name") or "").strip()
+        or str(meta.get("photographer_name") or "").strip()
+        or str(meta.get("location") or "").strip()
+        or meta.get("location_coords")
+    )
+    if not has_any_data:
+        return False, "no-metadata"
+
+    exiftool_exe = find_exiftool_exe()
+    if exiftool_exe and ext in EXIFTOOL_WRITABLE_EXTS:
+        ok, method = _embed_with_exiftool(dest_path, meta, all_tags, hier_tags, exiftool_exe)
+        if ok:
+            return True, method
+
+    return _embed_with_piexif_and_xmp(dest_path, meta, all_tags, xmp_xml)
 
 
 def parse_xmp_sidecar(xmp_path: Path) -> Dict[str, Any]:
@@ -847,6 +1277,56 @@ def get_index():
     if not index_path.exists():
         return JSONResponse({"status": "App ready", "message": "Frontend building..."})
     return FileResponse(str(index_path))
+
+
+@app.post("/api/browse-folder")
+def browse_folder(payload: Dict[str, Any] = Body(default={})):
+    """Open a native OS folder picker dialog and return the selected directory path."""
+    title = str(payload.get("title") or "Select Folder").replace("'", "''")
+    initial_dir = str(payload.get("initial_dir") or "").strip().strip('"').strip("'")
+
+    if os.name == "nt":
+        ps_lines = [
+            "Add-Type -AssemblyName System.Windows.Forms",
+            "$owner = New-Object System.Windows.Forms.Form",
+            "$owner.TopMost = $true",
+            "$owner.StartPosition = 'Manual'",
+            "$owner.Location = New-Object System.Drawing.Point(-32000, -32000)",
+            "$owner.ShowInTaskbar = $false",
+            "$owner.Show()",
+            "$owner.Activate()",
+            "$dlg = New-Object System.Windows.Forms.FolderBrowserDialog",
+            f"$dlg.Description = '{title}'",
+            "$dlg.UseDescriptionForTitle = $true",
+            "$dlg.ShowNewFolderButton = $true",
+        ]
+        if initial_dir and os.path.isdir(initial_dir):
+            safe_dir = initial_dir.replace("'", "''")
+            ps_lines.append(f"$dlg.SelectedPath = '{safe_dir}'")
+        ps_lines.extend([
+            "$result = $dlg.ShowDialog($owner)",
+            "$owner.Close()",
+            "$owner.Dispose()",
+            "if ($result -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $dlg.SelectedPath }",
+        ])
+        ps_cmd = "; ".join(ps_lines)
+        try:
+            proc = subprocess.run(
+                ["powershell", "-NoProfile", "-STA", "-Command", ps_cmd],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            selected = proc.stdout.strip()
+            if selected:
+                return {"status": "selected", "path": selected}
+            return {"status": "cancelled", "path": ""}
+        except subprocess.TimeoutExpired:
+            return {"status": "cancelled", "path": ""}
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Folder dialog failed: {e}")
+
+    raise HTTPException(status_code=501, detail="Native folder dialog is only supported on Windows.")
 
 
 @app.post("/api/scan-folder")
@@ -1343,7 +1823,16 @@ def backup_photos(payload: BackupRequest):
     if not paths:
         raise HTTPException(status_code=400, detail="No photos marked for backup")
 
+    # Capture full metadata before auto-rename (so JSON-only fields like location_coords survive rename)
+    pre_rename_meta: Dict[str, Dict[str, Any]] = {}
+    for p in paths:
+        try:
+            pre_rename_meta[p] = read_existing_metadata(p)
+        except Exception:
+            pass
+
     # 1. Auto-rename marked photos on disk first using Session Metadata
+    path_map: Dict[str, str] = {}
     try:
         rename_req = RenamePhotosRequest(
             photo_paths=paths,
@@ -1360,6 +1849,10 @@ def backup_photos(payload: BackupRequest):
         print(f"Auto-rename warning during backup: {re_err}")
         updated_paths = paths
 
+    new_to_old_meta: Dict[str, Dict[str, Any]] = {}
+    for old_p, m in pre_rename_meta.items():
+        new_to_old_meta[path_map.get(old_p, old_p)] = m
+
     target_dir = Path(dest) / folder_name
     try:
         target_dir.mkdir(parents=True, exist_ok=True)
@@ -1369,6 +1862,8 @@ def backup_photos(payload: BackupRequest):
     copied_files = []
     failed_files = []
     xmp_count = 0
+    embedded_count = 0
+    embed_methods = set()
 
     meta_db = {}
     csv_rows = []
@@ -1387,6 +1882,48 @@ def backup_photos(payload: BackupRequest):
         except Exception as e:
             failed_files.append({"path": p_path_str, "reason": str(e)})
             continue
+
+        # Read existing saved metadata once (prefer pre-rename metadata if richer) and fill session fallbacks
+        existing_meta = read_existing_metadata(str(ppath))
+        old_meta = new_to_old_meta.get(p_path_str) or {}
+        for k, v in old_meta.items():
+            if v and not existing_meta.get(k):
+                existing_meta[k] = v
+        if not existing_meta.get("photographer_name") and payload.photographer_name:
+            existing_meta["photographer_name"] = payload.photographer_name
+        if not existing_meta.get("event_name") and payload.event_name:
+            existing_meta["event_name"] = payload.event_name
+
+        # Build XMP content helper for embedding or sidecar generation
+        save_req_for_xmp = SaveTagsRequest(
+            photo_path=str(ppath),
+            classification_level=existing_meta.get("classification_level", []),
+            event_date=existing_meta.get("event_date", ""),
+            photographer_name=existing_meta.get("photographer_name", ""),
+            event_name=existing_meta.get("event_name", ""),
+            time_of_day=existing_meta.get("time_of_day", []),
+            engagement_type=existing_meta.get("engagement_type", []),
+            shot_type=existing_meta.get("shot_type", []),
+            movement_action=existing_meta.get("movement_action", []),
+            environment_lighting=existing_meta.get("environment_lighting", []),
+            mood=existing_meta.get("mood", []),
+            emotions=existing_meta.get("emotions", []),
+            location=existing_meta.get("location", ""),
+            location_coords=existing_meta.get("location_coords"),
+            custom_tags=existing_meta.get("custom_tags", []),
+            summary=existing_meta.get("summary", "")
+        )
+
+        # 2b. Embed metadata directly into the BACKED-UP photo copy (originals stay untouched)
+        if payload.embed_metadata:
+            try:
+                xmp_xml_for_embed = generate_xmp_sidecar_content(save_req_for_xmp)
+                ok, method = embed_metadata_into_photo(dest_ppath, existing_meta, xmp_xml=xmp_xml_for_embed)
+                if ok:
+                    embedded_count += 1
+                    embed_methods.add(method)
+            except Exception as emb_err:
+                print(f"Warning embedding metadata into {dest_ppath.name}: {emb_err}")
 
         # 3. Copy or Generate XMP sidecar file
         if payload.include_xmp:
@@ -1409,25 +1946,8 @@ def backup_photos(payload: BackupRequest):
                     print(f"Warning copying XMP for {ppath.name}: {e}")
             else:
                 try:
-                    existing_meta = read_existing_metadata(str(ppath))
                     exif_info = extract_exif_metadata(str(ppath))
-                    save_req = SaveTagsRequest(
-                        photo_path=str(ppath),
-                        classification_level=existing_meta.get("classification_level", []),
-                        event_date=existing_meta.get("event_date", ""),
-                        time_of_day=existing_meta.get("time_of_day", []),
-                        engagement_type=existing_meta.get("engagement_type", []),
-                        shot_type=existing_meta.get("shot_type", []),
-                        movement_action=existing_meta.get("movement_action", []),
-                        environment_lighting=existing_meta.get("environment_lighting", []),
-                        mood=existing_meta.get("mood", []),
-                        emotions=existing_meta.get("emotions", []),
-                        location=existing_meta.get("location", ""),
-                        location_coords=existing_meta.get("location_coords"),
-                        custom_tags=existing_meta.get("custom_tags", []),
-                        summary=existing_meta.get("summary", "")
-                    )
-                    xmp_content = generate_xmp_sidecar_content(save_req, exif_info=exif_info)
+                    xmp_content = generate_xmp_sidecar_content(save_req_for_xmp, exif_info=exif_info)
                     with open(dest_xmp, "w", encoding="utf-8") as f:
                         f.write(xmp_content)
                     xmp_count += 1
@@ -1436,7 +1956,7 @@ def backup_photos(payload: BackupRequest):
 
         # 4. Collect metadata for target folder metadata.json & tags.csv
         if payload.include_meta_files:
-            meta = read_existing_metadata(str(ppath))
+            meta = existing_meta
             meta_db[ppath.name] = meta
 
             def to_str(val):
@@ -1491,7 +2011,12 @@ def backup_photos(payload: BackupRequest):
             payload.lightroom_watched_folder
         )
 
-    msg = f"Successfully renamed & backed up {len(copied_files)} photo(s) and {xmp_count} XMP sidecar(s) to '{target_dir.name}'!"
+    embed_summary = ""
+    if payload.embed_metadata:
+        methods_str = ", ".join(sorted(embed_methods)) if embed_methods else "none"
+        embed_summary = f", embedded metadata into {embedded_count} photo(s)" + (f" ({methods_str})" if embedded_count else "")
+
+    msg = f"Successfully renamed & backed up {len(copied_files)} photo(s){embed_summary} and {xmp_count} XMP sidecar(s) to '{target_dir.name}'!"
     if lightroom_info:
         msg += f" {lightroom_info['message']}"
 
@@ -1500,6 +2025,8 @@ def backup_photos(payload: BackupRequest):
         "message": msg,
         "target_directory": str(target_dir),
         "copied_count": len(copied_files),
+        "embedded_count": embedded_count,
+        "embed_methods": sorted(list(embed_methods)),
         "xmp_count": xmp_count,
         "failed_count": len(failed_files),
         "failed_files": failed_files,
