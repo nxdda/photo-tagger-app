@@ -25,7 +25,8 @@ desktop.ini
 .vscode/
 .idea/
 
-# PyInstaller Build Outputs
+# PyInstaller Build Outputs & Bundled Binaries
 build/
 dist/
+bin/
 *.spec

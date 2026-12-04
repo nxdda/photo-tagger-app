@@ -67,7 +67,24 @@ def main():
     if not (dist_folder / "PMD_Photo_Tagger.exe").exists():
         raise RuntimeError("Build finished but PMD_Photo_Tagger.exe was not found!")
 
+    # Bundle ExifTool (exiftool.exe + exiftool_files) if present in bin/
+    local_bin = Path("bin")
+    exiftool_bundled = False
+    if (local_bin / "exiftool.exe").exists():
+        dist_bin = dist_folder / "bin"
+        if dist_bin.exists():
+            shutil.rmtree(dist_bin)
+        shutil.copytree(local_bin, dist_bin)
+        exiftool_bundled = True
+        print("Bundled ExifTool into:", dist_bin)
+
     # Create a quick README inside the distributed folder for colleagues
+    exif_note = (
+        "ExifTool is already included (bin\\exiftool.exe) for full EXIF/IPTC/XMP embedding\n"
+        "across JPEG, TIFF, PNG, WebP, HEIC, DNG, and RAW files during Backup.\n"
+        if exiftool_bundled
+        else "Optional: Place exiftool.exe next to PMD_Photo_Tagger.exe for RAW/PNG/HEIC embedding.\n"
+    )
     (dist_folder / "HOW_TO_RUN.txt").write_text(
         "PMD Photo Reviewer & Tagging Studio\n"
         "===================================\n\n"
@@ -75,8 +92,7 @@ def main():
         "   (If Windows Defender SmartScreen appears on first run, click 'More info' -> 'Run anyway'.)\n"
         "2. Your web browser will open automatically to the app.\n"
         "3. Keep the black console window open while using the app; close it when finished.\n\n"
-        "Optional: To embed tags into RAW/PNG/HEIC files during Backup as well as JPEGs,\n"
-        "place exiftool.exe in this same folder next to PMD_Photo_Tagger.exe.\n",
+        + exif_note,
         encoding="utf-8",
     )
 

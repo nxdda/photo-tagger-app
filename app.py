@@ -721,15 +721,12 @@ PIEXIF_JPEG_EXTS = {".jpg", ".jpeg"}
 
 
 def find_exiftool_exe() -> Optional[str]:
-    """Locate ExifTool executable on PATH, in project folder, or common Windows paths."""
-    in_path = shutil.which("exiftool") or shutil.which("exiftool.exe")
-    if in_path:
-        return in_path
-
+    """Locate bundled or system ExifTool executable."""
     candidates = [
+        BASE_DIR / "bin" / "exiftool.exe",
         BASE_DIR / "exiftool.exe",
         BASE_DIR / "exiftool(-k).exe",
-        BASE_DIR / "bin" / "exiftool.exe",
+        BUNDLE_DIR / "bin" / "exiftool.exe",
         Path(r"C:\Program Files\ExifTool\exiftool.exe"),
         Path(r"C:\exiftool\exiftool.exe"),
         Path(r"C:\Windows\exiftool.exe"),
@@ -737,6 +734,10 @@ def find_exiftool_exe() -> Optional[str]:
     for p in candidates:
         if p.exists():
             return str(p)
+
+    in_path = shutil.which("exiftool") or shutil.which("exiftool.exe")
+    if in_path:
+        return in_path
     return None
 
 
