@@ -8,8 +8,11 @@ import shutil
 import hashlib
 import random
 import re
+import socket
 import struct
 import tempfile
+import threading
+import webbrowser
 from datetime import datetime
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape
@@ -50,12 +53,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Application paths
-BASE_DIR = Path(__file__).resolve().parent
+# Application paths (supports both normal Python and PyInstaller frozen .exe)
+if getattr(sys, "frozen", False):
+    BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    BASE_DIR = Path(sys.executable).resolve().parent
+else:
+    BUNDLE_DIR = Path(__file__).resolve().parent
+    BASE_DIR = BUNDLE_DIR
+
 CACHE_DIR = BASE_DIR / ".cache"
 CACHE_DIR.mkdir(exist_ok=True)
 
-STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR = BUNDLE_DIR / "static"
 STATIC_DIR.mkdir(exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -2034,6 +2043,29 @@ def backup_photos(payload: BackupRequest):
     }
 
 
+def _find_available_port(preferred: int = 8000) -> int:
+    """Return preferred port if free, otherwise find an available local port."""
+    for port in range(preferred, preferred + 20):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            if s.connect_ex(("127.0.0.1", port)) != 0:
+                return port
+    return preferred
+
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+
+    port = _find_available_port(8000)
+    url = f"http://127.0.0.1:{port}"
+    print("=" * 60)
+    print("  PMD Photo Reviewer & Tagging Studio")
+    print(f"  Running at: {url}")
+    print("  Keep this window open while tagging photos.")
+    print("  Close this window (or press Ctrl+C) to stop the app.")
+    print("=" * 60)
+
+    # Auto-open default browser unless disabled via env var (e.g. automated tests)
+    if os.environ.get("NO_BROWSER") != "1":
+        threading.Timer(1.2, lambda: webbrowser.open(url)).start()
+
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")

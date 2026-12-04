@@ -24,3 +24,8 @@ desktop.ini
 # IDE Files
 .vscode/
 .idea/
+
+# PyInstaller Build Outputs
+build/
+dist/
+*.spec
